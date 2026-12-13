@@ -91,8 +91,9 @@ public class ListeningService extends Service implements RecognitionListener {
             restart(Math.min(1500L * failures, 5000)); return;
         }
         if (error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS || error == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED || error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE || error == SpeechRecognizer.ERROR_TOO_MANY_REQUESTS) { android.util.Log.e("ControlVoz", "Reconocimiento detenido: " + error); stopSelf(); return; }
+        if (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) { failures = 0; restart(500); return; }
         failures++; if (failures > 5) { android.util.Log.e("ControlVoz", "Reconocimiento detenido: " + error); stopSelf(); return; }
-        restart(error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT ? 500 : Math.min(1000L * failures, 5000));
+        restart(Math.min(1000L * failures, 5000));
     }
     @Override public void onSegmentResults(Bundle results) { failures = 0; deliver(results); }
     @Override public void onEndOfSegmentedSession() { if (running) { closeAudio(); restart(500); } }

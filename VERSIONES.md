@@ -113,3 +113,11 @@ Conserva la selección numerada y el control de silencio de v0.6. La pregunta ha
 **Probado:** compilada e instalada en S20. Una app temporal con dos botones iguales recibió la orden escrita «tocar Arjona»; el log registró dos coincidencias y el inicio de la respuesta hablada. «la primera» activó el primer botón. En v0.6 se probaron «opcion 2» y mute/quitar silencio (STREAM_MUSIC false→true→false). Se desinstaló la app temporal.
 
 **Pendiente:** reconocimiento por voz, comportamiento en la app de música de la captura y escucha audible; el volumen multimedia estaba en 0 y RECORD_AUDIO figura denegado. Los números duran 60 segundos y se invalidan si cambia la ventana o la opción. El silencio afecta al sonido multimedia.
+
+## v0.8 — 2026-12-13
+
+**Android 10 y etiquetas:** se revisaron las APIs y permisos; `minSdk 26` permite instalar en Android 10 (API 29). El modo de reconocimiento compatible ya no detiene la escucha por acumulación de silencios. El texto de las etiquetas se actualiza al cambiar el contenido o desplazarse y se oculta al pedirlo; la selección numerada conserva el modo de etiquetas.
+
+**Probado:** lintDebug y assembleDebug exitosos; instalada en S20 con Android 13. Con órdenes escritas en una app temporal, «mostrar etiquetas» mostró los nombres de dos botones; al cambiar el texto de un botón se actualizó su etiqueta; «ocultar etiquetas» quitó ambas. La app temporal se eliminó.
+
+**Limitaciones:** pendiente ejecutar en Android 10 y probar comandos hablados; permiso de micrófono denegado. Android 10–12 usa el reconocimiento compatible de Google y puede emitir sonidos al reiniciar la escucha. La disponibilidad de etiquetas depende de lo que expone cada app al servicio de accesibilidad.

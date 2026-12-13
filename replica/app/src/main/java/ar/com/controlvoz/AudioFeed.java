@@ -23,7 +23,8 @@ final class AudioFeed {
         try {
             created = new AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, 16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, Math.max(size * 2, 8192));
             if (created.getState() != AudioRecord.STATE_INITIALIZED) throw new IOException("No se pudo inicializar el micrófono");
-        } catch (RuntimeException | IOException e) { if (created != null) created.release(); source.close(); sink.close(); throw e; }
+        } catch (SecurityException e) { if (created != null) created.release(); source.close(); sink.close(); throw e; }
+        catch (RuntimeException | IOException e) { if (created != null) created.release(); source.close(); sink.close(); throw e; }
         recorder = created;
     }
     void start() {

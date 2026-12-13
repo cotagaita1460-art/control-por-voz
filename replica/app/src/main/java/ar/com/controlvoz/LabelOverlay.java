@@ -4,6 +4,8 @@ import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Rect;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
@@ -18,12 +20,24 @@ final class LabelOverlay {
     private final WindowManager wm;
     private final ArrayList<View> labels = new ArrayList<>();
     private final HashSet<String> seen = new HashSet<>();
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable refreshLabels = () -> { refreshScheduled = false; refresh(); };
+    private boolean showingLabels, refreshScheduled;
     private int windowId = -1;
     private String targetPackage;
     LabelOverlay(ControlService service) { this.service = service; wm = (WindowManager) service.getSystemService(Context.WINDOW_SERVICE); }
+    boolean isShowingLabels() { return showingLabels; }
     boolean show() {
-        clear(); AccessibilityNodeInfo root = service.getRootInActiveWindow(); if (root == null) return false;
-        windowId = root.getWindowId(); targetPackage = String.valueOf(root.getPackageName()); collect(root); root.recycle(); return !labels.isEmpty();
+        clear(); showingLabels = true; return refresh();
+    }
+    private boolean refresh() {
+        if (!showingLabels) return false;
+        AccessibilityNodeInfo root = service.getRootInActiveWindow();
+        if (root == null) return false;
+        String pkg = String.valueOf(root.getPackageName());
+        if (service.getPackageName().equals(pkg)) { root.recycle(); return !labels.isEmpty(); }
+        removeLabels(); windowId = root.getWindowId(); targetPackage = pkg;
+        collect(root); root.recycle(); return !labels.isEmpty();
     }
     boolean showChoices(ArrayList<AccessibilityNodeInfo> choices) {
         clear();
@@ -37,7 +51,9 @@ final class LabelOverlay {
         return true;
     }
     void onWindowChanged(int id, CharSequence pkg) {
-        if (windowId == -1 || service.getPackageName().contentEquals(pkg == null ? "" : pkg)) return;
+        if (service.getPackageName().contentEquals(pkg == null ? "" : pkg)) return;
+        if (showingLabels) { if (!refreshScheduled) { refreshScheduled = true; handler.postDelayed(refreshLabels, 500); } return; }
+        if (windowId == -1) return;
         AccessibilityNodeInfo root = service.getRootInActiveWindow();
         if (root == null) return;
         String activePackage = String.valueOf(root.getPackageName()); root.recycle();
@@ -87,5 +103,6 @@ final class LabelOverlay {
         p.gravity = Gravity.TOP | Gravity.LEFT; p.x = Math.max(0, bounds.left); p.y = Math.max(0, bounds.top);
         try { wm.addView(text, p); labels.add(text); return true; } catch (RuntimeException e) { android.util.Log.w("ControlVoz", "No se pudo mostrar una etiqueta", e); return false; }
     }
-    void clear() { for (View v : labels) try { wm.removeView(v); } catch (IllegalArgumentException ignored) {} labels.clear(); seen.clear(); windowId = -1; targetPackage = null; }
+    private void removeLabels() { for (View v : labels) try { wm.removeView(v); } catch (IllegalArgumentException ignored) {} labels.clear(); seen.clear(); windowId = -1; targetPackage = null; }
+    void clear() { showingLabels = false; handler.removeCallbacks(refreshLabels); refreshScheduled = false; removeLabels(); }
 }

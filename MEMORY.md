@@ -98,3 +98,7 @@ Trabajo conjunto opencode + Codex: las reglas están en `AGENTS.md` (raíz del p
 ## v0.7 — pregunta hablada (2026-12-13)
 
 - TTS espera inicialización antes de preguntar por opciones; al elegir se cancela la pregunta. S20: log confirmó inicio de respuesta hablada y «la primera» activó el primer botón de una app temporal. En v0.6 se verificaron opción 2 y mute multimedia; pendiente voz y app de música. RECORD_AUDIO denegado y volumen multimedia en 0 durante prueba.
+
+## v0.8 — Android 10 y etiquetas (2026-12-13)
+
+- `minSdk 26`, lint sin errores. Escucha compatible no contabiliza silencio normal como error. Etiquetas se actualizan con eventos de pantalla y se ocultan explícitamente; v0.8 instalada en S20 Android 13 y verificada con órdenes escritas sobre app temporal. Comandos hablados pendientes; en Android 10–12 el reconocedor de Google puede emitir sonidos al reiniciarse.

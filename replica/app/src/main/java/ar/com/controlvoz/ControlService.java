@@ -29,6 +29,7 @@ public class ControlService extends AccessibilityService {
     private final Runnable expireChoices = () -> clearChoices();
     private int pendingAction;
     private int pendingWindow = -1;
+    private boolean restoreLabels;
     @Override protected void onServiceConnected() {
         try {
             android.util.Log.i("ControlVoz", "Conectando servicio de accesibilidad");
@@ -56,13 +57,16 @@ public class ControlService extends AccessibilityService {
     }
     @Override public void onDestroy() {
         android.util.Log.i("ControlVoz", "Destruyendo servicio de accesibilidad");
-        clearChoices();
+        clearChoices(false);
         if (labels != null) labels.clear();
         if (assistant != null) assistant.close();
         instance = null;
         super.onDestroy();
     }
-    @Override public void onAccessibilityEvent(AccessibilityEvent event) { if (labels != null && event.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) labels.onWindowChanged(event.getWindowId(), event.getPackageName()); }
+    @Override public void onAccessibilityEvent(AccessibilityEvent event) {
+        int type = event.getEventType();
+        if (labels != null && (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || type == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED || type == AccessibilityEvent.TYPE_VIEW_SCROLLED)) labels.onWindowChanged(event.getWindowId(), event.getPackageName());
+    }
     @Override public void onInterrupt() { }
     void runCommand(String command) {
         android.util.Log.i("ControlVoz", "Ejecutando comando en servicio");
@@ -80,14 +84,14 @@ public class ControlService extends AccessibilityService {
             return;
         }
         if (tryAudioCommand(key)) return;
-        if (key.equals("mostrar etiquetas") || key.equals("muestra etiquetas") || key.equals("mostra etiquetas") || key.equals("mostrar las etiquetas")) done = getLabels().show();
-        else if (key.equals("ocultar etiquetas") || key.equals("oculta etiquetas") || key.equals("ocultar las etiquetas")) { if (labels != null) labels.clear(); done = true; }
+        if (key.matches("(mostrar|muestra|mostra|mostrame|muestrame|mostrarme) (las |todas las )?etiquetas")) { clearChoices(false); done = getLabels().show(); }
+        else if (key.matches("(ocultar|oculta|ocultame|esconder|esconde|quita|quitar) (las |todas las )?etiquetas")) { clearChoices(false); if (labels != null) labels.clear(); done = true; }
         else if (key.equals("atras") || key.equals("volver") || key.equals("ir atras")) done = performGlobalAction(GLOBAL_ACTION_BACK);
         else if (key.equals("inicio") || key.equals("ir a inicio") || key.equals("ir al inicio") || key.equals("ir a la pagina principal") || key.equals("pagina principal")) done = performGlobalAction(GLOBAL_ACTION_HOME);
         else if (key.equals("aplicaciones recientes") || key.equals("recientes") || key.equals("mostrar aplicaciones recientes")) done = performGlobalAction(GLOBAL_ACTION_RECENTS);
         else if (key.equals("notificaciones") || key.equals("abrir notificaciones") || key.equals("mostrar notificaciones")) done = performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS);
-        else if (key.equals("bloquear pantalla") || key.equals("pantalla de bloqueo")) done = performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN);
-        else if (key.equals("hacer captura") || key.equals("captura de pantalla")) done = performGlobalAction(GLOBAL_ACTION_TAKE_SCREENSHOT);
+        else if (key.equals("bloquear pantalla") || key.equals("pantalla de bloqueo")) done = android.os.Build.VERSION.SDK_INT >= 28 && performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN);
+        else if (key.equals("hacer captura") || key.equals("captura de pantalla")) done = android.os.Build.VERSION.SDK_INT >= 28 && performGlobalAction(GLOBAL_ACTION_TAKE_SCREENSHOT);
         else if (key.equals("menu de apagado")) done = performGlobalAction(GLOBAL_ACTION_POWER_DIALOG);
         else if (key.equals("ajustes rapidos") || key.equals("mostrar ajustes rapidos")) done = performGlobalAction(GLOBAL_ACTION_QUICK_SETTINGS);
         else if (key.startsWith("escribir ") || key.startsWith("escribi ") || key.startsWith("escribe ")) done = writeText(getRootInActiveWindow(), command.substring(command.indexOf(' ') + 1));
@@ -185,6 +189,7 @@ public class ControlService extends AccessibilityService {
     }
     private int beginChoices(ArrayList<AccessibilityNodeInfo> choices, int action) {
         if (choices.size() > 40) { Toast.makeText(this, "Hay demasiadas opciones; nombrá una con más detalle", Toast.LENGTH_LONG).show(); return 2; }
+        restoreLabels = labels != null && labels.isShowingLabels();
         for (AccessibilityNodeInfo node : choices) {
             pendingChoices.add(AccessibilityNodeInfo.obtain(node));
             Rect bounds = new Rect(); node.getBoundsInScreen(bounds); pendingBounds.add(bounds);
@@ -197,12 +202,15 @@ public class ControlService extends AccessibilityService {
         Toast.makeText(this, prompt, Toast.LENGTH_LONG).show(); getAssistant().say(prompt);
         return 2;
     }
-    private void clearChoices() {
+    private void clearChoices() { clearChoices(true); }
+    private void clearChoices(boolean restore) {
         choiceHandler.removeCallbacks(expireChoices);
         if (!pendingChoices.isEmpty() && assistant != null) assistant.cancelSpeech();
         if (!pendingChoices.isEmpty() && labels != null) labels.clear();
         for (AccessibilityNodeInfo node : pendingChoices) node.recycle();
         pendingChoices.clear(); pendingBounds.clear(); pendingLabels.clear(); pendingWindow = -1;
+        boolean shouldRestore = restore && restoreLabels; restoreLabels = false;
+        if (shouldRestore && labels != null) labels.show();
     }
     private static int choiceNumber(String key) {
         String value = key.replaceFirst("^(opcion|numero|la opcion|el numero|la|el) ", "");
