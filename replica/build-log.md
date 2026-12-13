@@ -51,3 +51,7 @@ FIN — codex — v0.11 instalada en S20. Lint y assembleDebug pasaron. Probada 
 EN CURSO — codex — compañero interactivo — 2026-12-13
 
 FIN — codex — v0.12 instalada en S20; lintDebug y assembleDebug exitosos. PLAYING→PAUSED y globo visible, toque inicia ListeningService con Music en primer plano. Voz real pendiente.
+
+EN CURSO — codex — animación facial del compañero — 2026-12-13
+
+FIN — codex — v0.13 instalada en S20. lint y build exitosos. Vista previa Hablando grabada en ux/chanchito-hablando.mp4. Pendiente diálogo real.

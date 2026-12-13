@@ -89,6 +89,18 @@ public class MainActivity extends Activity {
         android.content.SharedPreferences prefs=getSharedPreferences("mascota",0);
         LinearLayout box=new LinearLayout(this); box.setPadding(32,20,32,20); box.setOrientation(LinearLayout.VERTICAL);
         Pig.Face preview=new Pig.Face(this); box.addView(preview,140,140);
+        Spinner poses = new Spinner(this);
+        String[] states={"Descansando","Escuchando","Procesando","Hablando","Con música","Saludar"};
+        poses.setContentDescription("Probar expresión");
+        poses.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,states));
+        poses.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
+            public void onNothingSelected(AdapterView<?> parent){}
+            public void onItemSelected(AdapterView<?> parent,android.view.View item,int index,long id){
+                preview.mood=states[index]; preview.music=index==4;
+                if(index==5) preview.greet(); preview.invalidate();
+            }
+        });
+        box.addView(poses);
         Switch toggle=new Switch(this); toggle.setText("Flotar sobre otras apps"); toggle.setChecked(prefs.getBoolean("visible",false)); box.addView(toggle);
         toggle.setOnCheckedChangeListener((b,on)->{
             prefs.edit().putBoolean("visible",on).apply(); updatePig();

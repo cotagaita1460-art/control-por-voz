@@ -147,3 +147,9 @@ Prueba en S20 con Android 13. Se abrió la personalización, se habilitó la mas
 El compañero muestra el texto reconocido y reacciona a cambios de reproducción y pausa de la sesión multimedia con acceso habilitado. Tocar el personaje inicia la escucha desde la aplicación abierta. Nuevo retrato de chanchito robot.
 
 S20 Android 13: Music pasó de reproducción a pausa y se vio el globo «Música en pausa». Al tocar el chanchito se inició ListeningService y Music siguió en primer plano. Compilación y lint exitosos. Pendientes prueba hablada completa y Android 10.
+
+## v0.13 — Expresiones del chanchito
+
+Animación por deformación del retrato original: parpadeo, respiración, orejas atentas, gesto pensativo, movimiento de mandíbula durante síntesis, balanceo con música y saludo al tocar. Las expresiones se pueden probar en Mi chanchito. Respeta la desactivación de animaciones en Android.
+
+Lint y compilación exitosos. Instalada en S20 y grabada la vista previa Hablando. Pendiente evaluar con diálogo real.

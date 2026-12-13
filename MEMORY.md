@@ -110,3 +110,5 @@ Trabajo conjunto opencode + Codex: las reglas están en `AGENTS.md` (raíz del p
 Panel v0.11 con mascota configurable. Ver VERSIONES.md para las pruebas en S20.
 
 v0.12: el toque inicia escucha sobre otras apps. Probados en S20 el arranque y la reacción visual a pausa de música.
+
+v0.13: expresiones animadas sobre el retrato original, selector de prueba en Mi chanchito.

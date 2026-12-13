@@ -75,23 +75,67 @@ final class Pig {
         return g;
     }
     static class Face extends View {
-        final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private static final int N = 36;
+        private final float[] vertices = new float[2*(N+1)*(N+1)];
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        private final Bitmap portrait;
+        private final long born = android.os.SystemClock.uptimeMillis();
         String mood = "Descansando";
         boolean music;
-        final android.graphics.drawable.Drawable portrait;
+        long greeted;
         Face(Context c) {
-            super(c); portrait = c.getDrawable(R.drawable.companero);
+            super(c);
+            portrait = ((android.graphics.drawable.BitmapDrawable)c.getDrawable(R.drawable.companero)).getBitmap();
             setContentDescription("Chanchito");
         }
-        @Override protected void onDraw(Canvas c) {
-            float phase = (android.os.SystemClock.uptimeMillis() % 60000) / 240f;
-            boolean talking = mood.equals("Hablando");
-            c.save();
-            if (music) c.rotate((float)Math.sin(phase)*5,getWidth()/2f,getHeight()/2f);
-            if (talking) c.scale(1f,1f+(float)Math.sin(phase*2)*.04f,getWidth()/2f,getHeight()/2f);
-            if (mood.equals("Escuchando")) c.rotate(-6,getWidth()/2f,getHeight()/2f);
-            portrait.setBounds(0,0,getWidth(),getHeight()); portrait.draw(c); c.restore();
-            if (music || talking) postInvalidateDelayed(80);
+        // Compact smooth region of influence, in normalized portrait coordinates.
+        private static float weight(float distance, float radius) {
+            float u = Math.max(0, 1-Math.abs(distance)/radius);
+            return u*u*(3-2*u);
+        }
+        private static float sin(double angle) { return (float)Math.sin(angle); }
+        void greet() { greeted=android.os.SystemClock.uptimeMillis(); invalidate(); }
+        @Override protected void onDraw(Canvas canvas) {
+            long now=android.os.SystemClock.uptimeMillis();
+            float t=(now-born)/1000f;
+            boolean animate=android.animation.ValueAnimator.areAnimatorsEnabled();
+            boolean speaking=mood.equals("Hablando");
+            boolean thinking=mood.equals("Procesando");
+            boolean listening=mood.equals("Escuchando");
+            float blink=animate ? weight((t%4.7f)-3.6f,.17f) : 0;
+            float mouth=speaking ? .5f+.5f*sin(t*17+sin(t*8)) : .76f;
+            float breathe=animate ? sin(t*2.1) : 0;
+            float greet=animate && now-greeted<950 ? sin((now-greeted)*.015f)*(1-(now-greeted)/950f) : 0;
+            float tilt=listening ? -6 : thinking ? 7 : 0;
+            if (music && animate) tilt+=sin(t*5)*5;
+            int idx=0;
+            for(int row=0;row<=N;row++) for(int col=0;col<=N;col++) {
+                float x=(float)col/N,y=(float)row/N;
+                float dx=0,dy=0;
+                float eyeX=x<.5f ? .323f : .657f;
+                float eye=weight(x-eyeX,.112f);
+                float eyeY=y-.376f;
+                // Compress each eyelid toward its centre, moving the surrounding cheek with it.
+                float lid=Math.min(1,Math.abs(eyeY)/.085f)*weight(Math.max(0,Math.abs(eyeY)-.085f),.09f);
+                dy-=Math.signum(eyeY)*.082f*lid*eye*(blink+(thinking && x>.5f ? .25f*(1-blink):0));
+                float jaw=y-.48f;
+                dy-=weight(x-.49f,.095f)*weight(jaw-.073f,.075f)*mouth*.059f;
+                float ear=weight(x-(x<.5f?.19f:.84f),.20f)*weight(y-(x<.5f?.13f:.24f),.20f);
+                dy-=ear*((listening?.063f:0)+greet*.055f+.013f*breathe);
+                float paw=weight(x-.73f,.115f)*weight(y-.67f,.095f);
+                dy-=paw*greet*.075f;
+                dy-=breathe*.008f*weight(y-.72f,.25f);
+                dx+=(thinking?.012f:0)*eye*weight(eyeY,.1f);
+                vertices[idx++]=(x+dx)*getWidth();
+                vertices[idx++]=(y+dy)*getHeight();
+            }
+            canvas.save();
+            canvas.scale(.91f,.91f,getWidth()/2f,getHeight()/2f);
+            canvas.translate(0,breathe*getHeight()*.017f);
+            canvas.rotate(tilt,getWidth()/2f,getHeight()*.72f);
+            canvas.drawBitmapMesh(portrait,N,N,vertices,0,null,0,paint);
+            canvas.restore();
+            if (animate && isShown()) postInvalidateDelayed(50);
         }
     }
     void update() {
@@ -104,6 +148,7 @@ final class Pig {
             frame.gravity = Gravity.TOP | Gravity.LEFT;
             frame.x = prefs.getInt("x",16); frame.y = prefs.getInt("y",180);
             face.setOnClickListener(v -> {
+                face.greet();
                 if (ListeningService.instance != null) { message("Te escucho"); return; }
                 if (service.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
                     message("Permití el micrófono en Control por voz"); return;
