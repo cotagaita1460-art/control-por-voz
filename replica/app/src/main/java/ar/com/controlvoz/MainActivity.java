@@ -26,12 +26,17 @@ public class MainActivity extends Activity {
     private EditText input;
     private AssistantCommands assistant;
     @Override public void onCreate(Bundle state) {
+        setTheme(android.R.style.Theme_Material_NoActionBar);
         super.onCreate(state);
         assistant = new AssistantCommands(this);
         ScrollView scroll = new ScrollView(this);
         LinearLayout layout = new LinearLayout(this); layout.setOrientation(LinearLayout.VERTICAL); layout.setPadding(32, 32, 32, 32); scroll.addView(layout);
         TextView title = new TextView(this); title.setText("Control por voz"); title.setTextSize(26); layout.addView(title);
-        TextView help = new TextView(this); help.setText("Ejemplos: abrir Calculadora · tocar Buscar · mostrar etiquetas · subir volumen · bajar volumen · pausa · reproducir · siguiente canción · escribir hola.\n\nPara controlar otra app, abrila primero y volvé aquí para dar la orden. El dictado inserta texto en el campo que tenga el foco."); help.setTextSize(16); layout.addView(help);
+        scroll.setBackgroundColor(0xff101625);
+        getWindow().setStatusBarColor(0xff101625);
+        title.setTextColor(0xfff5f2ff);
+        Button companion = new Button(this); companion.setText("Mi chanchito · Personalizar");
+        companion.setOnClickListener(v -> configurePig()); layout.addView(companion);
         Button settings = new Button(this); settings.setText("Ajustes de accesibilidad"); settings.setOnClickListener(v -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))); layout.addView(settings);
         Button mediaAccess = new Button(this); mediaAccess.setText("Activar control de reproductores"); mediaAccess.setOnClickListener(v -> new AlertDialog.Builder(this)
             .setTitle("Control de reproductores")
@@ -44,7 +49,32 @@ public class MainActivity extends Activity {
         Button run = new Button(this); run.setText("Ejecutar orden escrita"); run.setOnClickListener(v -> { String command = input.getText().toString(); ((InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(input.getWindowToken(), 0); execute(command); }); layout.addView(run);
         Button alias = new Button(this); alias.setText("Enseñar nombre de una aplicación"); alias.setOnClickListener(v -> teachAlias()); layout.addView(alias);
         Button list = new Button(this); list.setText("Ver aplicaciones disponibles"); list.setOnClickListener(v -> showApps()); layout.addView(list);
-        status = new TextView(this); status.setTextSize(16); layout.addView(status); setContentView(scroll);
+        layout.removeView(continuous); layout.addView(continuous,1);
+        for(int i=0;i<layout.getChildCount();i++){
+            if(layout.getChildAt(i) instanceof Button){
+                Button b=(Button)layout.getChildAt(i);
+                b.setAllCaps(false); b.setGravity(android.view.Gravity.CENTER_VERTICAL|android.view.Gravity.START);
+                b.setPadding(28,12,28,12); b.setTextColor(b==continuous ? 0xff10232b : 0xfff1f4ff);
+                b.setBackground(Pig.surface(b==continuous ? 0xff53dfc6 : 0xff202b42,22));
+                LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2); lp.topMargin=10; b.setLayoutParams(lp);
+            }
+        }
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        card.setPadding(24,24,24,24);
+        card.setBackground(Pig.surface(0xff242e49,28));
+        Pig.Face portrait = new Pig.Face(this);
+        int portraitSize = Math.round(70 * getResources().getDisplayMetrics().density);
+        card.addView(portrait, portraitSize, portraitSize);
+        LinearLayout caption = new LinearLayout(this);
+        caption.setPadding(24,0,0,0); caption.setOrientation(LinearLayout.VERTICAL);
+        TextView name = new TextView(this); name.setText("Mi compañero"); name.setTextSize(22);
+        caption.addView(name);
+        status = new TextView(this); status.setTextColor(0xffb9e9e3); status.setTextSize(15);
+        caption.addView(status); card.addView(caption);
+        layout.addView(card,1);
+         setContentView(scroll);
         showCommandHelp(getIntent());
         if (!getPreferences(MODE_PRIVATE).getBoolean("call_permissions_requested", false)) {
             getPreferences(MODE_PRIVATE).edit().putBoolean("call_permissions_requested", true).apply();
@@ -54,6 +84,35 @@ public class MainActivity extends Activity {
             if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) needed.add(Manifest.permission.POST_NOTIFICATIONS);
             if (!needed.isEmpty()) requestPermissions(needed.toArray(new String[0]), 6);
         }
+    }
+    private void configurePig() {
+        android.content.SharedPreferences prefs=getSharedPreferences("mascota",0);
+        LinearLayout box=new LinearLayout(this); box.setPadding(32,20,32,20); box.setOrientation(LinearLayout.VERTICAL);
+        Pig.Face preview=new Pig.Face(this); box.addView(preview,140,140);
+        Switch toggle=new Switch(this); toggle.setText("Flotar sobre otras apps"); toggle.setChecked(prefs.getBoolean("visible",false)); box.addView(toggle);
+        toggle.setOnCheckedChangeListener((b,on)->{
+            prefs.edit().putBoolean("visible",on).apply(); updatePig();
+            if(on && ControlService.instance==null) Toast.makeText(this,"Activá Control por voz en Accesibilidad",Toast.LENGTH_LONG).show();
+        });
+        pigSlider(box,"Tamaño","size",48,100,64);
+        pigSlider(box,"Opacidad","alpha",40,100,95);
+        TextView hint=new TextView(this); hint.setText("Arrastrá el chanchito para moverlo. Tocá su cara para volver al panel."); box.addView(hint);
+        new AlertDialog.Builder(this).setTitle("Mi chanchito").setView(box).setPositiveButton("Listo",null).show();
+    }
+    private void updatePig() {
+        ControlService c=ControlService.instance;
+        if(c!=null && c.pig!=null)c.pig.update();
+    }
+    private void pigSlider(LinearLayout box,String name,String key,int min,int max,int initial) {
+        android.content.SharedPreferences prefs=getSharedPreferences("mascota",0);
+        TextView label=new TextView(this); box.addView(label);
+        SeekBar bar=new SeekBar(this); bar.setContentDescription(name); box.addView(bar); bar.setMax(max-min);
+        int value=prefs.getInt(key,initial); bar.setProgress(value-min); label.setText(name+" · "+value);
+        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+            public void onProgressChanged(SeekBar b,int n,boolean user){if(user){label.setText(name+" · "+(n+min));prefs.edit().putInt(key,n+min).apply();updatePig();}}
+            public void onStartTrackingTouch(SeekBar b){}
+            public void onStopTrackingTouch(SeekBar b){}
+        });
     }
     @Override protected void onDestroy() { assistant.close(); super.onDestroy(); }
     @Override protected void onNewIntent(Intent intent) { super.onNewIntent(intent); setIntent(intent); showCommandHelp(intent); }

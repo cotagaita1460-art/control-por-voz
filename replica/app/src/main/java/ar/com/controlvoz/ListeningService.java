@@ -73,11 +73,11 @@ public class ListeningService extends Service implements RecognitionListener {
     }
     private void closeAudio() { if (audioFeed != null) { audioFeed.close(); audioFeed = null; } }
     private void restart(long delay) { if (running) handler.postDelayed(this::listen, delay); }
-    @Override public void onReadyForSpeech(Bundle params) { notifyStatus(externalAudio ? "Escuchando · audio propio" : "Escuchando · modo compatible"); }
+    @Override public void onReadyForSpeech(Bundle params) { Pig.signal("Escuchando"); notifyStatus(externalAudio ? "Escuchando · audio propio" : "Escuchando · modo compatible"); }
     @Override public void onBeginningOfSpeech() { }
     @Override public void onRmsChanged(float rms) { }
     @Override public void onBufferReceived(byte[] buffer) { }
-    @Override public void onEndOfSpeech() { }
+    @Override public void onEndOfSpeech() { Pig.signal("Procesando"); }
     @Override public void onPartialResults(Bundle results) { }
     @Override public void onEvent(int event, Bundle params) { }
     @Override public void onError(int error) {
@@ -132,5 +132,5 @@ public class ListeningService extends Service implements RecognitionListener {
         Intent launch = getPackageManager().getLaunchIntentForPackage(found.get(0).activityInfo.packageName);
         if (launch != null) { launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(launch); }
     }
-    @Override public void onDestroy() { instance = null; running = false; handler.removeCallbacksAndMessages(null); closeAudio(); if (recognizer != null) { recognizer.cancel(); recognizer.destroy(); recognizer = null; } super.onDestroy(); }
+    @Override public void onDestroy() { Pig.signal("Descansando"); instance = null; running = false; handler.removeCallbacksAndMessages(null); closeAudio(); if (recognizer != null) { recognizer.cancel(); recognizer.destroy(); recognizer = null; } super.onDestroy(); }
 }

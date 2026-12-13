@@ -20,6 +20,7 @@ import java.util.Locale;
 
 public class ControlService extends AccessibilityService {
     static ControlService instance;
+    Pig pig;
     private LabelOverlay labels;
     private GridOverlay grid;
     private AssistantCommands assistant;
@@ -35,6 +36,7 @@ public class ControlService extends AccessibilityService {
         try {
             android.util.Log.i("ControlVoz", "Conectando servicio de accesibilidad");
             instance = this;
+            pig = new Pig(this); pig.update();
             android.util.Log.i("ControlVoz", "Servicio de accesibilidad conectado; inicialización diferida");
         } catch (Throwable t) {
             android.util.Log.e("ControlVoz", "Crash en onServiceConnected", t);
@@ -63,6 +65,7 @@ public class ControlService extends AccessibilityService {
         if (labels != null) labels.clear();
         if (assistant != null) assistant.close();
         instance = null;
+        if (pig != null) pig.hide();
         super.onDestroy();
     }
     @Override public void onAccessibilityEvent(AccessibilityEvent event) {

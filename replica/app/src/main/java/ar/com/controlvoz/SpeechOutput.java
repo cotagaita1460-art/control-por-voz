@@ -30,9 +30,9 @@ final class SpeechOutput {
                 }
             }));
             engine.setOnUtteranceProgressListener(new UtteranceProgressListener() {
-                @Override public void onStart(String id) { android.util.Log.i("ControlVoz", "Respuesta hablada iniciada"); }
-                @Override public void onDone(String id) { handler.post(() -> finish()); }
-                @Override public void onError(String id) { handler.post(() -> finish()); }
+                @Override public void onStart(String id) { handler.post(() -> Pig.signal("Hablando")); android.util.Log.i("ControlVoz", "Respuesta hablada iniciada"); }
+                @Override public void onDone(String id) { handler.post(() -> { Pig.signal(ListeningService.instance == null ? "Descansando" : "Escuchando"); finish(); }); }
+                @Override public void onError(String id) { handler.post(() -> { Pig.signal(ListeningService.instance == null ? "Descansando" : "Escuchando"); finish(); }); }
             });
         } catch (Throwable t) {
             engine = null;

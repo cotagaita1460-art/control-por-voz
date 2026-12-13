@@ -135,3 +135,9 @@ Cuadrícula opcional a pedido: mostrar/ocultar, elegir números para reducir la 
 **Probado:** lintDebug y assembleDebug exitosos; instalada en S20. En una app temporal, tras mostrar la cuadrícula y reducir dos veces la zona 1, «tocar 7» activó el segundo botón; «inserta gran antes de mundo» produjo «hola gran mundo», y «pon el cursor al final» más «punto» produjo «hola gran mundo.». App temporal desinstalada. Pruebas con órdenes escritas.
 
 **Pendiente:** prueba de comandos hablados, cuadrícula con gestos distintos al toque y Android 10. Las capturas incluyen muchas otras funciones aún no implementadas: consultar replica/cobertura-capturas.md.
+
+## v0.11 — Panel y chanchito
+
+Panel oscuro con controles de voz y personalización del compañero. El chanchito flotante se puede arrastrar, abrir el panel al tocarlo y ajustar en tamaño y opacidad. Reacciona a eventos de escucha, síntesis de voz y audio multimedia activo.
+
+Prueba en S20 con Android 13. Se abrió la personalización, se habilitó la mascota, se arrastró sobre Inicio y un toque volvió al panel. Compilación y lint correctos. Pendientes las pruebas de voz, música y Android 10.

@@ -43,3 +43,7 @@ EN CURSO — codex — compatibilidad Android 10 y etiquetas visibles — 2026-1
 EN CURSO — codex — analizar capturas y ampliar funciones de accesibilidad — 2026-12-13
 2026-12-13 — codex: v0.9 compilada (lintDebug assembleDebug exitosos) e instalada para probar cuadrícula. Se vio cuadrícula 3×3; ampliar 1 dos veces y tocar 1 no activó botón de prueba. Su vista comienza bajo la barra de estado y los gestos no añadían ese desplazamiento; corregir en versión siguiente. Edición y voz pendientes.
 2026-12-13 — codex: v0.10 corrige coordenadas sumando posición real de la vista. `lintDebug assembleDebug` BUILD SUCCESSFUL; instalada S20 versionName 0.10, lastUpdateTime 03:18:36. En app temporal cuadrícula 1→1→tocar 7 activó segundo botón; «inserta gran antes de mundo» produjo «hola gran mundo» y cursor final + punto «hola gran mundo.». App temporal eliminada. La prueba v0.9 tocó celda fuera del botón, por lo que no demuestra por sí sola causa del fallo. Pendiente gestos restantes, voz y Android 10; funciones no cubiertas listadas en replica/cobertura-capturas.md. FIN — codex — capturas, cuadrícula y edición.
+
+EN CURSO — codex — panel y mascota — 2026-12-13
+
+FIN — codex — v0.11 instalada en S20. Lint y assembleDebug pasaron. Probada activación, arrastre sobre Inicio y regreso al panel. Voz, música y Android 10 pendientes.
