@@ -109,6 +109,7 @@ public class ListeningService extends Service implements RecognitionListener {
                 if (candidate != null && candidate.matches(".*[\\p{L}\\p{N}].*")) { raw = candidate.trim().replaceAll("[\\s.,!?¿¡;:]+$", "").trim(); break; }
             }
             if (raw.isEmpty()) return;
+            Pig.heard(raw);
             String key = MainActivity.normalize(raw);
             notifyStatus("Escuché: " + raw);
             if (key.equals("dejar de escuchar") || key.equals("detener escucha")) { stopSelf(); return; }

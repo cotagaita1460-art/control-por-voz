@@ -47,3 +47,7 @@ EN CURSO — codex — analizar capturas y ampliar funciones de accesibilidad �
 EN CURSO — codex — panel y mascota — 2026-12-13
 
 FIN — codex — v0.11 instalada en S20. Lint y assembleDebug pasaron. Probada activación, arrastre sobre Inicio y regreso al panel. Voz, música y Android 10 pendientes.
+
+EN CURSO — codex — compañero interactivo — 2026-12-13
+
+FIN — codex — v0.12 instalada en S20; lintDebug y assembleDebug exitosos. PLAYING→PAUSED y globo visible, toque inicia ListeningService con Music en primer plano. Voz real pendiente.

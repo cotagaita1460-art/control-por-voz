@@ -96,7 +96,7 @@ public class MainActivity extends Activity {
         });
         pigSlider(box,"Tamaño","size",48,100,64);
         pigSlider(box,"Opacidad","alpha",40,100,95);
-        TextView hint=new TextView(this); hint.setText("Arrastrá el chanchito para moverlo. Tocá su cara para volver al panel."); box.addView(hint);
+        TextView hint=new TextView(this); hint.setText("Arrastrá el chanchito para moverlo. Tocá su cara para hablarle sin salir de la app que estás usando."); box.addView(hint);
         new AlertDialog.Builder(this).setTitle("Mi chanchito").setView(box).setPositiveButton("Listo",null).show();
     }
     private void updatePig() {

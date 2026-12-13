@@ -14,9 +14,50 @@ final class Pig {
     Face face;
     String mood = "Descansando";
     private final android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private TextView bubble;
+    private final Runnable dismiss = () -> dismissBubble();
+    private android.media.session.MediaSession.Token lastSession;
+    private int lastPlayback;
+    private void observePlayback() {
+        if (!MediaControls.accessGranted(service)) return;
+        android.media.session.MediaSessionManager manager = service.getSystemService(android.media.session.MediaSessionManager.class);
+        try {
+            android.media.session.MediaController player = MediaControls.choose(manager.getActiveSessions(new ComponentName(service, MediaSessionAccess.class)));
+            if (player == null || player.getPlaybackState() == null) { lastSession = null; return; }
+            int current = player.getPlaybackState().getState();
+            if (player.getSessionToken().equals(lastSession) && current != lastPlayback) {
+                if (current == android.media.session.PlaybackState.STATE_PAUSED) message("Música en pausa");
+                if (current == android.media.session.PlaybackState.STATE_PLAYING) message("Reproduciendo música");
+            }
+            lastSession = player.getSessionToken();
+            lastPlayback = current;
+        } catch (SecurityException ignored) { lastSession = null; }
+    }
+    void dismissBubble() {
+        if (bubble != null) { wm.removeView(bubble); bubble = null; }
+    }
+    void message(String text) {
+        if (face == null) return;
+        handler.removeCallbacks(dismiss);
+        dismissBubble();
+        bubble = new TextView(service);
+        bubble.setText(text); bubble.setTextColor(0xffedfffa); bubble.setTextSize(15);
+        bubble.setMaxLines(2); bubble.setMaxWidth(Math.round(220 * service.getResources().getDisplayMetrics().density));
+        bubble.setPadding(20,12,20,12); bubble.setBackground(surface(0xff203048,20));
+        WindowManager.LayoutParams b = new WindowManager.LayoutParams();
+        b.copyFrom(frame); b.width = -2; b.height = -2;
+        b.flags |= WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+        b.y = frame.y > 90 ? frame.y - 85 : frame.y + frame.height;
+        wm.addView(bubble,b); handler.postDelayed(dismiss,3200);
+    }
+    static void heard(String text) {
+        ControlService c = ControlService.instance;
+        if (c != null && c.pig != null) c.pig.message("Escuché «" + text + "»");
+    }
     private final Runnable observe = new Runnable() {
         public void run() {
             if (face == null) return;
+            observePlayback();
             boolean playing = service.getSystemService(android.media.AudioManager.class).isMusicActive();
             if (playing != face.music) { face.music = playing; face.invalidate(); }
             handler.postDelayed(this, 2000);
@@ -37,28 +78,20 @@ final class Pig {
         final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         String mood = "Descansando";
         boolean music;
-        Face(Context c) { super(c); setContentDescription("Chanchito"); }
-        void oval(Canvas c, int color, float x,float y,float a,float b) {
-            p.setColor(color); c.drawOval(x-a,y-b,x+a,y+b,p);
+        final android.graphics.drawable.Drawable portrait;
+        Face(Context c) {
+            super(c); portrait = c.getDrawable(R.drawable.companero);
+            setContentDescription("Chanchito");
         }
         @Override protected void onDraw(Canvas c) {
-            c.save(); c.scale(getWidth()/100f,getHeight()/100f);
-            oval(c,0xff54d9c8,50,50,49,49);
-            oval(c,0xff202b42,50,50,46,46);
-            if(music && !mood.equals("Hablando")) { c.rotate((float)Math.sin(System.currentTimeMillis()/320.0)*4,50,50); postInvalidateDelayed(80); }
-            boolean listen = mood.equals("Escuchando");
-            float ear = listen ? 23 : 30;
-            oval(c,0xffed95b0,26,ear,10,14); oval(c,0xffed95b0,74,ear,10,14);
-            oval(c,0xffffbccc,50,52,33,29);
-            float eye = mood.equals("Descansando") ? 1.5f : 4;
-            oval(c,0xff392a46,37,49,3,eye); oval(c,0xff392a46,63,49,3,eye);
-            oval(c,0xffef88a8,50,61,14,9);
-            oval(c,0xff8a4460,44,60,2,3); oval(c,0xff8a4460,56,60,2,3);
-            if (mood.equals("Hablando")) {
-                oval(c,0xff8a4460,50,72,5,2+(System.currentTimeMillis()/150)%3);
-                postInvalidateDelayed(150);
-            }
-            c.restore();
+            float phase = (android.os.SystemClock.uptimeMillis() % 60000) / 240f;
+            boolean talking = mood.equals("Hablando");
+            c.save();
+            if (music) c.rotate((float)Math.sin(phase)*5,getWidth()/2f,getHeight()/2f);
+            if (talking) c.scale(1f,1f+(float)Math.sin(phase*2)*.04f,getWidth()/2f,getHeight()/2f);
+            if (mood.equals("Escuchando")) c.rotate(-6,getWidth()/2f,getHeight()/2f);
+            portrait.setBounds(0,0,getWidth(),getHeight()); portrait.draw(c); c.restore();
+            if (music || talking) postInvalidateDelayed(80);
         }
     }
     void update() {
@@ -70,7 +103,14 @@ final class Pig {
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,PixelFormat.TRANSLUCENT);
             frame.gravity = Gravity.TOP | Gravity.LEFT;
             frame.x = prefs.getInt("x",16); frame.y = prefs.getInt("y",180);
-            face.setOnClickListener(v -> service.startActivity(new Intent(service,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP)));
+            face.setOnClickListener(v -> {
+                if (ListeningService.instance != null) { message("Te escucho"); return; }
+                if (service.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    message("Permití el micrófono en Control por voz"); return;
+                }
+                try { service.startForegroundService(new Intent(service, ListeningService.class)); message("Iniciando escucha"); }
+                catch (RuntimeException e) { message("Iniciá la escucha desde Control por voz"); }
+            });
             face.setOnTouchListener(new View.OnTouchListener() {
                 float x,y; int left,top; boolean moved;
                 public boolean onTouch(View v, MotionEvent e) {
@@ -100,11 +140,11 @@ final class Pig {
     }
     void state(String s) {
         mood=s;
-        if(face!=null){face.mood=s; face.setContentDescription("Chanchito. "+s+". Abrir control por voz"); face.invalidate();}
+        if(face!=null){face.mood=s; face.setContentDescription("Chanchito. "+s+". Escuchar una orden"); face.invalidate();}
     }
     static void signal(String s) {
         ControlService c=ControlService.instance;
         if(c!=null && c.pig!=null) c.pig.state(s);
     }
-    void hide(){handler.removeCallbacks(observe);if(face!=null){wm.removeView(face);face=null;}}
+    void hide(){handler.removeCallbacks(observe);handler.removeCallbacks(dismiss);dismissBubble();lastSession=null;if(face!=null){wm.removeView(face);face=null;}}
 }

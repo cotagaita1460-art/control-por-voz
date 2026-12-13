@@ -141,3 +141,9 @@ Cuadrícula opcional a pedido: mostrar/ocultar, elegir números para reducir la 
 Panel oscuro con controles de voz y personalización del compañero. El chanchito flotante se puede arrastrar, abrir el panel al tocarlo y ajustar en tamaño y opacidad. Reacciona a eventos de escucha, síntesis de voz y audio multimedia activo.
 
 Prueba en S20 con Android 13. Se abrió la personalización, se habilitó la mascota, se arrastró sobre Inicio y un toque volvió al panel. Compilación y lint correctos. Pendientes las pruebas de voz, música y Android 10.
+
+## v0.12 — Chanchito sobre otras aplicaciones
+
+El compañero muestra el texto reconocido y reacciona a cambios de reproducción y pausa de la sesión multimedia con acceso habilitado. Tocar el personaje inicia la escucha desde la aplicación abierta. Nuevo retrato de chanchito robot.
+
+S20 Android 13: Music pasó de reproducción a pausa y se vio el globo «Música en pausa». Al tocar el chanchito se inició ListeningService y Music siguió en primer plano. Compilación y lint exitosos. Pendientes prueba hablada completa y Android 10.

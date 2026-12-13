@@ -108,3 +108,5 @@ Trabajo conjunto opencode + Codex: las reglas están en `AGENTS.md` (raíz del p
 - Usuario autorizó cuadrícula opcional. Implementada y probada por escrito en S20 con zoom y toque, más inserción antes de una frase y puntuación. Capturas y Markdown analizados; la matriz `replica/cobertura-capturas.md` distingue funciones pendientes. Gestos restantes y voz requieren prueba.
 
 Panel v0.11 con mascota configurable. Ver VERSIONES.md para las pruebas en S20.
+
+v0.12: el toque inicia escucha sobre otras apps. Probados en S20 el arranque y la reacción visual a pausa de música.
