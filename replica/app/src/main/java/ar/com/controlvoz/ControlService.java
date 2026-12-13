@@ -21,6 +21,7 @@ import java.util.Locale;
 public class ControlService extends AccessibilityService {
     static ControlService instance;
     private LabelOverlay labels;
+    private GridOverlay grid;
     private AssistantCommands assistant;
     private final ArrayList<AccessibilityNodeInfo> pendingChoices = new ArrayList<>();
     private final ArrayList<Rect> pendingBounds = new ArrayList<>();
@@ -58,6 +59,7 @@ public class ControlService extends AccessibilityService {
     @Override public void onDestroy() {
         android.util.Log.i("ControlVoz", "Destruyendo servicio de accesibilidad");
         clearChoices(false);
+        if (grid != null) grid.hide();
         if (labels != null) labels.clear();
         if (assistant != null) assistant.close();
         instance = null;
@@ -76,6 +78,7 @@ public class ControlService extends AccessibilityService {
             int number = choiceNumber(key);
             if (number != 0) { selectChoice(number); return; }
         }
+        if (handleGridCommand(key)) return;
         if (getAssistant().run(key)) return;
         if (TextEditing.matches(key)) {
             String result = TextEditing.run(this, getRootInActiveWindow(), key, command);
@@ -88,22 +91,27 @@ public class ControlService extends AccessibilityService {
         else if (key.matches("(ocultar|oculta|ocultame|esconder|esconde|quita|quitar) (las |todas las )?etiquetas")) { clearChoices(false); if (labels != null) labels.clear(); done = true; }
         else if (key.equals("atras") || key.equals("volver") || key.equals("ir atras")) done = performGlobalAction(GLOBAL_ACTION_BACK);
         else if (key.equals("inicio") || key.equals("ir a inicio") || key.equals("ir al inicio") || key.equals("ir a la pagina principal") || key.equals("pagina principal")) done = performGlobalAction(GLOBAL_ACTION_HOME);
-        else if (key.equals("aplicaciones recientes") || key.equals("recientes") || key.equals("mostrar aplicaciones recientes")) done = performGlobalAction(GLOBAL_ACTION_RECENTS);
-        else if (key.equals("notificaciones") || key.equals("abrir notificaciones") || key.equals("mostrar notificaciones")) done = performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS);
+        else if (key.equals("aplicaciones recientes") || key.equals("recientes") || key.equals("mostrar aplicaciones recientes") || key.equals("ver las aplicaciones recientes")) done = performGlobalAction(GLOBAL_ACTION_RECENTS);
+        else if (key.equals("notificaciones") || key.equals("abrir notificaciones") || key.equals("mostrar notificaciones") || key.equals("ver las notificaciones")) done = performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS);
         else if (key.equals("bloquear pantalla") || key.equals("pantalla de bloqueo")) done = android.os.Build.VERSION.SDK_INT >= 28 && performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN);
-        else if (key.equals("hacer captura") || key.equals("captura de pantalla")) done = android.os.Build.VERSION.SDK_INT >= 28 && performGlobalAction(GLOBAL_ACTION_TAKE_SCREENSHOT);
-        else if (key.equals("menu de apagado")) done = performGlobalAction(GLOBAL_ACTION_POWER_DIALOG);
+        else if (key.equals("hacer captura") || key.equals("hacer una captura de pantalla") || key.equals("captura de pantalla")) done = android.os.Build.VERSION.SDK_INT >= 28 && performGlobalAction(GLOBAL_ACTION_TAKE_SCREENSHOT);
+        else if (key.equals("menu de apagado") || key.equals("apaga el dispositivo") || key.equals("apagar dispositivo")) done = performGlobalAction(GLOBAL_ACTION_POWER_DIALOG);
         else if (key.equals("ajustes rapidos") || key.equals("mostrar ajustes rapidos")) done = performGlobalAction(GLOBAL_ACTION_QUICK_SETTINGS);
         else if (key.startsWith("escribir ") || key.startsWith("escribi ") || key.startsWith("escribe ")) done = writeText(getRootInActiveWindow(), command.substring(command.indexOf(' ') + 1));
-        else if (key.matches("^(mantener pulsado|mantene pulsado|mantener presionado|mantene presionado) .+")) {
-            String label = command.replaceFirst("(?iu)^(mantener|mantené|mantene) (pulsado|presionado) ", "");
+        else if (key.matches("(punto|coma|dos puntos|punto y coma|nueva linea|salto de linea|signo de interrogacion de apertura|signo de interrogacion de cierre|signo de exclamacion de apertura|signo de exclamacion de cierre)")) {
+            String symbol = key.equals("punto") ? "." : key.equals("coma") ? "," : key.equals("dos puntos") ? ":" : key.equals("punto y coma") ? ";" : key.equals("nueva linea") || key.equals("salto de linea") ? "\n" : key.equals("signo de interrogacion de apertura") ? "¿" : key.equals("signo de interrogacion de cierre") ? "?" : key.equals("signo de exclamacion de apertura") ? "¡" : "!";
+            done = writeText(getRootInActiveWindow(), symbol);
+        }
+        else if (key.matches("^(mantener pulsado|manten pulsado|mantene pulsado|mantener presionado|manten presionado|mantene presionado) .+")) {
+            String label = command.replaceFirst("(?iu)^(mantener|mantén|manten|mantené|mantene) (pulsado|presionado) ", "");
             int result = clickLabel(getRootInActiveWindow(), label, AccessibilityNodeInfo.ACTION_LONG_CLICK);
             if (result == 2) return; done = result == 1;
         }
-        else if (key.matches("^(tocar|toca|pulsa|pulsar|presionar|presiona|seleccionar|selecciona) .+")) {
+        else if (key.matches("^(tocar|toca|pulsa|pulsar|presionar|presiona|seleccionar|selecciona|haz clic en) .+")) {
             AccessibilityNodeInfo root = getRootInActiveWindow();
             if (root == null) android.util.Log.w("ControlVoz", "No hay ventana activa para seleccionar etiqueta");
-            int result = clickLabel(root, command.substring(command.indexOf(' ') + 1), AccessibilityNodeInfo.ACTION_CLICK);
+            String label = key.startsWith("haz clic en ") ? command.substring("haz clic en ".length()) : command.substring(command.indexOf(' ') + 1);
+            int result = clickLabel(root, label, AccessibilityNodeInfo.ACTION_CLICK);
             if (result == 2) return;
             done = result == 1;
         }
@@ -111,6 +119,30 @@ public class ControlService extends AccessibilityService {
         else if (key.equals("abajo") || key.equals("arriba") || key.matches("(desplazar|desplaza|desplazate|baja|sube) (hacia )?(abajo|arriba)")) done = scroll(getRootInActiveWindow(), key.contains("abajo") ? AccessibilityNodeInfo.ACTION_SCROLL_FORWARD : AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD);
         android.util.Log.i("ControlVoz", "Resultado de la acción: " + done);
         Toast.makeText(this, done ? "Orden ejecutada" : "No pude ejecutar: " + command, Toast.LENGTH_LONG).show();
+    }
+    private boolean handleGridCommand(String key) {
+        boolean show = key.matches("(mostrar|muestra|mostra|mostrame) (la )?cuadricula");
+        boolean hide = key.matches("(ocultar|oculta|esconde|esconder) (la )?cuadricula");
+        if (show) { if (grid == null) grid = new GridOverlay(this); boolean ok = grid.show(); Toast.makeText(this, ok ? "Cuadrícula activada" : "No pude mostrar la cuadrícula", Toast.LENGTH_LONG).show(); return true; }
+        if (hide) { if (grid != null) grid.hide(); Toast.makeText(this, "Cuadrícula oculta", Toast.LENGTH_SHORT).show(); return true; }
+        if (grid == null || !grid.isVisible()) return false;
+        boolean ok; int number = choiceNumber(key);
+        if (number != 0) ok = grid.zoom(number);
+        else if (key.equals("mas cuadrados") || key.equals("menos cuadrados")) ok = grid.density(key.startsWith("mas"));
+        else if (key.matches("(tocar|toca|haz clic en|pulsa|pulsar) (el )?.+")) {
+            String value = key.replaceFirst("^(tocar|toca|haz clic en|pulsa|pulsar) (el )?", ""); number = choiceNumber(value);
+            if (number == 0) return false; ok = grid.tap(number, false);
+        } else if (key.matches("(mantener pulsado|manten pulsado|mantene pulsado|mantener presionado) (el )?.+")) {
+            String value = key.replaceFirst("^(mantener pulsado|manten pulsado|mantene pulsado|mantener presionado) (el )?", ""); number = choiceNumber(value);
+            if (number == 0) return false; ok = grid.tap(number, true);
+        } else if (key.matches("desliza(r)? (hacia )?(arriba|abajo|izquierda|derecha)( desde (el )?(centro|[0-9]+))?")) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("(arriba|abajo|izquierda|derecha)(?: desde (?:el )?(centro|[0-9]+))?$").matcher(key);
+            if (!m.find()) return false; number = m.group(2) == null || m.group(2).equals("centro") ? 0 : Integer.parseInt(m.group(2)); ok = grid.swipe(m.group(1), number);
+        } else if (key.matches("(ampliar|amplia|reducir|reduce)( (el )?[0-9]+)?( con los dedos)?")) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("[0-9]+").matcher(key); number = m.find() ? Integer.parseInt(m.group()) : 0;
+            ok = grid.pinch(key.startsWith("ampl"), number);
+        } else return false;
+        Toast.makeText(this, ok ? "Orden ejecutada" : "Número o acción no disponible en la cuadrícula", Toast.LENGTH_SHORT).show(); return true;
     }
     boolean tryAudioCommand(String command) {
         String result = audioCommand(MainActivity.normalize(command).replaceAll("[\\s.,!?¿¡;:]+$", "").trim());
@@ -130,8 +162,8 @@ public class ControlService extends AccessibilityService {
         int direction = 99;
         if (key.matches("(sube|subir|subi|aumenta|aumentar)( el)? volumen( de musica| multimedia)?") || key.equals("mas volumen")) direction = AudioManager.ADJUST_RAISE;
         else if (key.matches("(baja|bajar|bajame|bajale|disminuye|disminuir)( el)? volumen( de musica| multimedia)?") || key.equals("menos volumen")) direction = AudioManager.ADJUST_LOWER;
-        else if (key.matches("(silenciar|silencia|silencia el volumen|silenciar volumen|silenciar musica|silencia la musica|silenciar sonido|silenciar el sonido|silencia el sonido|poner silencio|poner en silencio|mute|mutear)")) direction = AudioManager.ADJUST_MUTE;
-        else if (key.matches("(activar sonido|activar el sonido|activa el sonido|quitar silencio|quitar el silencio|desilenciar|desmutear|quitar mute|sacar mute|sacar el silencio|activar volumen)")) direction = AudioManager.ADJUST_UNMUTE;
+        else if (key.matches("(silenciar|silencia|silencia el volumen|silenciar volumen|silenciar musica|silencia la musica|silenciar sonido|silenciar el sonido|silencia el sonido|poner silencio|poner en silencio|pon el volumen en silencio|mute|mutear)")) direction = AudioManager.ADJUST_MUTE;
+        else if (key.matches("(activar sonido|activar el sonido|activa el sonido|quitar silencio|quitar el silencio|quita el modo silencio|desilenciar|desmutear|quitar mute|sacar mute|sacar el silencio|activar volumen)")) direction = AudioManager.ADJUST_UNMUTE;
         if (direction == 99) return null;
         if (audio.isVolumeFixed()) return "El dispositivo no permite cambiar este volumen";
         try { audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, AudioManager.FLAG_SHOW_UI); return direction == AudioManager.ADJUST_MUTE ? "Sonido multimedia silenciado" : direction == AudioManager.ADJUST_UNMUTE ? "Sonido multimedia activado" : "Volumen multimedia ajustado"; }

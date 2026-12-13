@@ -64,8 +64,9 @@ public class MainActivity extends Activity {
                 "Abrir\nAbrir Calculadora; abrir una app por su nombre o alias.\n\n"
                 + "Navegación\nAtrás; inicio; recientes; notificaciones; ajustes rápidos; bloquear pantalla; captura de pantalla; menú de apagado; tocar Buscar; mantener pulsado Buscar; mostrar etiquetas; ocultar etiquetas.\n\n"
                 + "Desplazamiento\nArriba; abajo; deslizar hacia izquierda, derecha, arriba o abajo.\n\n"
+                + "Cuadrícula opcional\nMostrar cuadrícula; decir un número para ampliar esa zona; tocar 5; mantener pulsado 5; más cuadrados; menos cuadrados; ocultar cuadrícula.\n\n"
                 + "Volumen\nSubir volumen; bajar volumen; silenciar; activar sonido; pausa; reproducir; siguiente canción; canción anterior.\n\n"
-                + "Dictado y edición\nEscribir hola; selecciona todo el texto; copia; corta; pega; borra lo seleccionado; pon el cursor al principio o final; borra las 2 palabras anteriores o siguientes; reemplaza hola por buen día; borrar todo. Reemplazar distingue mayúsculas y acentos.\n\n"
+                + "Dictado y edición\nEscribir hola; punto; coma; nueva línea; selecciona todo el texto; copia; corta; pega; avanza 2 palabras; selecciona las 2 palabras anteriores; pon el cursor antes de una frase; inserta texto antes de una frase; borra hasta el final; sustituye hola por buen día. Buscar frases distingue mayúsculas y acentos.\n\n"
                 + "Llamadas\nLlama a un nombre de contacto o a un número. Con permiso llama directamente; sin permiso abre el marcador.\n\n"
                 + "Asistente\nQué hora es; pon un temporizador de 5 minutos o 30 segundos; cancela el temporizador; calcula 2*(3+4). % calcula el resto.\n\n"
                 + "Ayuda\nQué puedo decir; qué puedo hacer; detener escucha (durante escucha continua).")

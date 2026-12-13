@@ -39,3 +39,6 @@ EN CURSO — codex — desambiguación numerada y silencio multimedia — 2026-1
 
 EN CURSO — codex — compatibilidad Android 10 y etiquetas visibles — 2026-12-13
 2026-12-13 — codex: v0.8: actualización y ocultamiento de etiquetas, variantes de órdenes, persistencia del modo tras elegir opciones; escucha compatible no acumula silencios normales como fallas. Guardas API, captura SecurityException y telefonía opcional. `gradle --offline lintDebug assembleDebug` BUILD SUCCESSFUL. S20 Android 13: versionName 0.8, lastUpdateTime 01:59:26; capturas muestran dos etiquetas tras orden escrita «mostrar etiquetas», cambio de ARJONA a ACTUALIZADA 1 al cambiar el botón y ausencia de etiquetas tras «ocultar etiquetas». App de prueba desinstalada. Pendiente Android 10 y voz; RECORD_AUDIO denegado. Android 10–12 usa reconocedor compatible que puede emitir sonido. FIN — codex — Android 10 y etiquetas.
+
+EN CURSO — codex — analizar capturas y ampliar funciones de accesibilidad — 2026-12-13
+2026-12-13 — codex: v0.9 compilada (lintDebug assembleDebug exitosos) e instalada para probar cuadrícula. Se vio cuadrícula 3×3; ampliar 1 dos veces y tocar 1 no activó botón de prueba. Su vista comienza bajo la barra de estado y los gestos no añadían ese desplazamiento; corregir en versión siguiente. Edición y voz pendientes.

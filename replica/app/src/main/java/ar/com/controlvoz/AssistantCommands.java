@@ -59,7 +59,7 @@ final class AssistantCommands {
             } catch (IllegalArgumentException | ArithmeticException e) { reply("Duración inválida"); }
         } else if (key.startsWith("llama a ") || key.startsWith("llamar a ")) {
             call(key.substring(key.indexOf(" a ") + 3).trim());
-        } else if (key.equals("que puedo decir") || key.equals("que puedo hacer")) {
+        } else if (key.equals("ayuda") || key.equals("mostrar todos los comandos") || key.equals("que puedo decir") || key.equals("que puedo hacer")) {
             context.startActivity(new Intent(context, MainActivity.class).putExtra(SHOW_HELP, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
         } else return false;
         return true;

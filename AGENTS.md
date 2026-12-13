@@ -109,7 +109,7 @@ El candado real es la entrada `EN CURSO` más `git`, no la propiedad exclusiva d
 
 ## Reglas de producto
 
-- Selección por etiquetas y navegación por voz. El usuario autorizó números únicamente
-  para desambiguar varias coincidencias; no reintroducir cuadrícula general.
+- Selección por etiquetas y navegación por voz. El usuario autorizó números para
+  desambiguar coincidencias y una cuadrícula opcional que solo se muestra a pedido.
 - Reconocimiento con el motor de Google del sistema; nada de Vosk ni ASR propio.
 - Todo gratis: sin anuncios, sin compras, sin cuotas, sin cuentas.

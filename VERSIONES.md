@@ -121,3 +121,9 @@ Conserva la selección numerada y el control de silencio de v0.6. La pregunta ha
 **Probado:** lintDebug y assembleDebug exitosos; instalada en S20 con Android 13. Con órdenes escritas en una app temporal, «mostrar etiquetas» mostró los nombres de dos botones; al cambiar el texto de un botón se actualizó su etiqueta; «ocultar etiquetas» quitó ambas. La app temporal se eliminó.
 
 **Limitaciones:** pendiente ejecutar en Android 10 y probar comandos hablados; permiso de micrófono denegado. Android 10–12 usa el reconocimiento compatible de Google y puede emitir sonidos al reiniciar la escucha. La disponibilidad de etiquetas depende de lo que expone cada app al servicio de accesibilidad.
+
+## v0.9 — 2026-12-13
+
+Primera implementación de cuadrícula opcional y ampliación de órdenes de edición. **Problema:** en la prueba inicial del S20 la cuadrícula se mostró, pero los gestos no compensan la posición de su ventana bajo la barra de estado; un toque a una zona ampliada no activó el botón esperado. No utilizar esta versión para tocar mediante cuadrícula; se corrige en la siguiente.
+
+Lint y build pasaron; edición y voz pendientes de prueba. Véase replica/cobertura-capturas.md para funciones pendientes.
