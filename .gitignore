@@ -1,0 +1,12 @@
+# Artefactos de análisis de los originales (~1,1 GB)
+replica/analysis/
+
+# APK empaquetados y extraídos
+*.apks
+com.fmappstudio.voicecommand_1.3.2/
+com.google.android.apps.accessibility.voiceaccess_17.1.987741882/
+
+# Builds
+build/
+.gradle/
+local.properties

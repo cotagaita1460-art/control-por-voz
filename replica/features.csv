@@ -1,0 +1,14 @@
+feature,area,priority,original,clone,notes
+Abrir app por nombre,asistente,must,ambas,partial,Probado mediante orden escrita en S20 Ultra; coincidencia sin acentos y selección en ambigüedad
+Lista de apps,asistente,should,Voice Command,partial,Probada visualización en S20 Ultra
+Inicio y atrás,navegación,must,Voice Access,partial,Inicio probado con orden escrita en S20 Ultra
+Desplazar pantalla,navegación,must,Voice Access,partial,Pendiente prueba en app con área desplazable
+Tocar control por texto,navegación,must,Voice Access,partial,Pendiente prueba en dispositivo
+Dictado y edición,texto,must,Voice Access,partial,Reemplaza texto en campo enfocado no contraseña; pendiente prueba real
+Temporizador,asistente,should,Voice Command,partial,Abre la app de reloj; pendiente prueba
+Activación por palabra clave,asistente,should,Voice Command,no,Pendiente
+Llamadas y mapas,asistente,should,Voice Command,no,Pendiente
+Traducción,asistente,could,Voice Command,no,Pendiente
+Escucha continua por sesiones,asistente,must,ambas,partial,Motor local iniciado en S20 Ultra; comandos hablados y ausencia de pitido pendientes de confirmar
+Audio propio con Google,asistente,must,Voice Access,partial,Inicialización comprobada; comprensión y ausencia de pitido pendientes
+Selección por etiquetas,accesibilidad,must,Voice Access,partial,Texto descripción y pistas del árbol; sin OCR y caso Waze por verificar
