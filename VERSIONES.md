@@ -124,6 +124,14 @@ Conserva la selección numerada y el control de silencio de v0.6. La pregunta ha
 
 ## v0.9 — 2026-12-13
 
-Primera implementación de cuadrícula opcional y ampliación de órdenes de edición. **Problema:** en la prueba inicial del S20 la cuadrícula se mostró, pero los gestos no compensan la posición de su ventana bajo la barra de estado; un toque a una zona ampliada no activó el botón esperado. No utilizar esta versión para tocar mediante cuadrícula; se corrige en la siguiente.
+Primera implementación de cuadrícula opcional y ampliación de órdenes de edición. **Problema:** en la prueba inicial del S20 la cuadrícula se mostró, pero el toque no activó el botón esperado. La prueba también seleccionó una celda fuera del botón, por lo que no basta para atribuir el fallo. Se observó que los gestos no compensaban la posición de la ventana bajo la barra de estado y se corrige en la siguiente versión.
 
 Lint y build pasaron; edición y voz pendientes de prueba. Véase replica/cobertura-capturas.md para funciones pendientes.
+
+## v0.10 — 2026-12-13
+
+Cuadrícula opcional a pedido: mostrar/ocultar, elegir números para reducir la zona, tocar o mantener una celda, cambiar densidad, deslizar y pellizcar; se ajustan las coordenadas a la posición real de la ventana. Ampliados comandos de puntuación, cursor y selección por palabras e inserción antes/después de frases. Ayuda y variantes de navegación actualizadas.
+
+**Probado:** lintDebug y assembleDebug exitosos; instalada en S20. En una app temporal, tras mostrar la cuadrícula y reducir dos veces la zona 1, «tocar 7» activó el segundo botón; «inserta gran antes de mundo» produjo «hola gran mundo», y «pon el cursor al final» más «punto» produjo «hola gran mundo.». App temporal desinstalada. Pruebas con órdenes escritas.
+
+**Pendiente:** prueba de comandos hablados, cuadrícula con gestos distintos al toque y Android 10. Las capturas incluyen muchas otras funciones aún no implementadas: consultar replica/cobertura-capturas.md.

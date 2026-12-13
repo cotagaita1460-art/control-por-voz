@@ -102,3 +102,7 @@ Trabajo conjunto opencode + Codex: las reglas están en `AGENTS.md` (raíz del p
 ## v0.8 — Android 10 y etiquetas (2026-12-13)
 
 - `minSdk 26`, lint sin errores. Escucha compatible no contabiliza silencio normal como error. Etiquetas se actualizan con eventos de pantalla y se ocultan explícitamente; v0.8 instalada en S20 Android 13 y verificada con órdenes escritas sobre app temporal. Comandos hablados pendientes; en Android 10–12 el reconocedor de Google puede emitir sonidos al reiniciarse.
+
+## v0.10 — capturas, cuadrícula y edición (2026-12-13)
+
+- Usuario autorizó cuadrícula opcional. Implementada y probada por escrito en S20 con zoom y toque, más inserción antes de una frase y puntuación. Capturas y Markdown analizados; la matriz `replica/cobertura-capturas.md` distingue funciones pendientes. Gestos restantes y voz requieren prueba.

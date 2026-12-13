@@ -40,13 +40,16 @@ final class GridOverlay {
         return new RectF(area.left + col * width, area.top + row * height, area.left + (col + 1) * width, area.top + (row + 1) * height);
     }
     boolean zoom(int number) { RectF rect = cell(number); if (rect == null) return false; area.set(rect); view.invalidate(); return true; }
+    private void toScreen(RectF rect) { int[] location = new int[2]; view.getLocationOnScreen(location); rect.offset(location[0], location[1]); }
     boolean tap(int number, boolean longPress) {
         RectF rect = cell(number); if (rect == null) return false;
+        toScreen(rect);
         Path path = new Path(); path.moveTo(rect.centerX(), rect.centerY());
         return service.dispatchGesture(new GestureDescription.Builder().addStroke(new GestureDescription.StrokeDescription(path, 0, longPress ? 1000 : 80)).build(), null, null);
     }
     boolean swipe(String direction, int number) {
-        RectF rect = number == 0 ? area : cell(number); if (rect == null || !isVisible()) return false;
+        RectF rect = number == 0 ? new RectF(area) : cell(number); if (rect == null || !isVisible()) return false;
+        toScreen(rect);
         float x = rect.centerX(), y = rect.centerY(), dx = 0, dy = 0;
         float w = Math.max(40, Math.min(rect.width() * .35f, area.width() * .25f));
         float h = Math.max(40, Math.min(rect.height() * .35f, area.height() * .25f));
@@ -56,7 +59,8 @@ final class GridOverlay {
         return service.dispatchGesture(new GestureDescription.Builder().addStroke(new GestureDescription.StrokeDescription(path, 0, 400)).build(), null, null);
     }
     boolean pinch(boolean expand, int number) {
-        RectF rect = number == 0 ? area : cell(number); if (rect == null || !isVisible()) return false;
+        RectF rect = number == 0 ? new RectF(area) : cell(number); if (rect == null || !isVisible()) return false;
+        toScreen(rect);
         float x = rect.centerX(), y = rect.centerY(), distance = Math.max(12, Math.min(rect.width(), rect.height()) * .18f);
         float from = expand ? distance * .3f : distance, to = expand ? distance : distance * .3f;
         Path left = new Path(); left.moveTo(x - from, y); left.lineTo(x - to, y);

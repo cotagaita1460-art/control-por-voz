@@ -2,7 +2,7 @@
 
 Análisis de las 29 imágenes y los dos archivos Markdown de `capturas/`. Las capturas describen el producto de referencia; esta tabla registra el estado de nuestra implementación, no garantiza paridad. Android 10 sigue pendiente de prueba directa. La cuadrícula opcional fue aprobada por el usuario el 13 de diciembre.
 
-| Capturas | Funciones | Estado en v0.9 |
+| Capturas | Funciones | Estado en v0.10 |
 |---|---|---|
 | 1–5 | Ayuda, navegación, etiquetas, apps, llamadas, pantalla, volumen | Parcial: implementadas órdenes principales; ayuda general, no contextual; perfiles de trabajo, PIN, control de deslizadores, teclado y Bluetooth pendientes. |
 | 6–7 | Tocar y mantener por etiqueta; desplazamientos | Parcial: tocar/mantener y desplazamiento genérico; desplazamiento dirigido a elemento pendiente. |
