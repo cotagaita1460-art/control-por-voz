@@ -55,6 +55,32 @@ adb -s R5CN606EP9T shell dumpsys package ar.com.controlvoz | grep -E 'versionNam
 
 Después de instalar, anotar en la bitácora versión, `lastUpdateTime` y qué se verificó.
 
+## Publicar una versión (obligatorio en cada build que se pruebe)
+
+Repo público: `cotagaita1460-art/control-por-voz`. Cada versión deja tres cosas:
+
+1. **Entrada en `VERSIONES.md`** (`## vX.Y`): qué se hizo, problemas detectados, cómo se
+   resolvieron y qué quedó probado y sin probar. Se escribe **antes** de publicar.
+2. **APK archivado** en `apk/control-por-voz-X.Y.apk` (el anterior no se borra ni se
+   pisa: por eso cada uno lleva su número).
+3. **Release en GitHub** con el APK, más un commit y una etiqueta `vX.Y`.
+
+Todo eso lo hace un solo comando:
+
+```bash
+scripts/release.sh 0.2
+```
+
+El script compila (subiendo `versionCode` y `versionName` si hace falta), archiva el APK,
+commitea, etiqueta, sube el repo y crea la release. El APK se baja siempre del mismo
+enlace, que apunta a la última versión:
+
+<https://github.com/cotagaita1460-art/control-por-voz/releases/latest/download/control-por-voz.apk>
+
+No se republica un número de versión: `release.sh` se niega. Si un APK falla en el
+teléfono, se publica la versión siguiente con el arreglo y se anota el fallo en la
+entrada correspondiente.
+
 ## Protocolo de trabajo conjunto (obligatorio)
 
 1. **Antes de tocar nada**: leer este archivo, `git status` y las últimas 3 entradas de
