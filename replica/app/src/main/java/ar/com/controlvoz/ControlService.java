@@ -19,22 +19,52 @@ public class ControlService extends AccessibilityService {
     static ControlService instance;
     private LabelOverlay labels;
     private AssistantCommands assistant;
-    @Override protected void onServiceConnected() { instance = this; labels = new LabelOverlay(this); if (assistant == null) assistant = new AssistantCommands(this); }
-    @Override public void onDestroy() { if (labels != null) labels.clear(); if (assistant != null) assistant.close(); instance = null; super.onDestroy(); }
+    @Override protected void onServiceConnected() {
+        try {
+            android.util.Log.i("ControlVoz", "Conectando servicio de accesibilidad");
+            instance = this;
+            android.util.Log.i("ControlVoz", "Servicio de accesibilidad conectado; inicialización diferida");
+        } catch (Throwable t) {
+            android.util.Log.e("ControlVoz", "Crash en onServiceConnected", t);
+        }
+    }
+    private LabelOverlay getLabels() {
+        if (labels == null) {
+            android.util.Log.i("ControlVoz", "Inicializando etiquetas");
+            labels = new LabelOverlay(this);
+            android.util.Log.i("ControlVoz", "Etiquetas inicializadas");
+        }
+        return labels;
+    }
+    private AssistantCommands getAssistant() {
+        if (assistant == null) {
+            android.util.Log.i("ControlVoz", "Inicializando asistente");
+            assistant = new AssistantCommands(this);
+            android.util.Log.i("ControlVoz", "Asistente inicializado");
+        }
+        return assistant;
+    }
+    @Override public void onDestroy() {
+        android.util.Log.i("ControlVoz", "Destruyendo servicio de accesibilidad");
+        if (labels != null) labels.clear();
+        if (assistant != null) assistant.close();
+        instance = null;
+        super.onDestroy();
+    }
     @Override public void onAccessibilityEvent(AccessibilityEvent event) { if (labels != null && event.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) labels.onWindowChanged(event.getWindowId(), event.getPackageName()); }
     @Override public void onInterrupt() { }
     void runCommand(String command) {
         android.util.Log.i("ControlVoz", "Ejecutando comando en servicio");
         String key = MainActivity.normalize(command).replaceAll("[\\s.,!?¿¡;:]+$", "").trim(); boolean done = false;
-        if (assistant.run(key)) return;
+        if (getAssistant().run(key)) return;
         if (TextEditing.matches(key)) {
             String result = TextEditing.run(this, getRootInActiveWindow(), key, command);
             Toast.makeText(this, result, Toast.LENGTH_LONG).show();
-            if (result.equals("Edición realizada")) assistant.say(result);
+            if (result.equals("Edición realizada")) getAssistant().say(result);
             return;
         }
         if (tryAudioCommand(key)) return;
-        if (key.equals("mostrar etiquetas") || key.equals("muestra etiquetas") || key.equals("mostra etiquetas") || key.equals("mostrar las etiquetas")) done = labels != null && labels.show();
+        if (key.equals("mostrar etiquetas") || key.equals("muestra etiquetas") || key.equals("mostra etiquetas") || key.equals("mostrar las etiquetas")) done = getLabels().show();
         else if (key.equals("ocultar etiquetas") || key.equals("oculta etiquetas") || key.equals("ocultar las etiquetas")) { if (labels != null) labels.clear(); done = true; }
         else if (key.equals("atras") || key.equals("volver") || key.equals("ir atras")) done = performGlobalAction(GLOBAL_ACTION_BACK);
         else if (key.equals("inicio") || key.equals("ir a inicio") || key.equals("ir al inicio") || key.equals("ir a la pagina principal") || key.equals("pagina principal")) done = performGlobalAction(GLOBAL_ACTION_HOME);

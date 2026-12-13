@@ -15,11 +15,18 @@ import java.util.regex.*;
 final class AssistantCommands {
     static final String SHOW_HELP = "show_commands";
     private final Context context;
-    private final SpeechOutput speech;
-    AssistantCommands(Context context) { this.context = context; speech = new SpeechOutput(context); }
-    void close() { speech.close(); }
-    void say(String text) { speech.speak(text); }
-    private void reply(String text) { say(text); notifyResult(context, text, false); }
+    private SpeechOutput speech;
+    AssistantCommands(Context context) {
+        this.context = context;
+        try { speech = new SpeechOutput(context); }
+        catch (Throwable t) {
+            speech = null;
+            android.util.Log.e("ControlVoz", "SpeechOutput init failed", t);
+        }
+    }
+    void close() { if (speech != null) speech.close(); }
+    void say(String text) { if (speech != null) speech.speak(text); }
+    private void reply(String text) { if (speech == null) return; say(text); notifyResult(context, text, false); }
     static void notifyResult(Context context, String text, boolean alarm) {
         if (!alarm && ListeningService.instance != null) { ListeningService.instance.notifyStatus(text); return; }
         NotificationManager manager = context.getSystemService(NotificationManager.class);

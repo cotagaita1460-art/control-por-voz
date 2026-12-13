@@ -9,32 +9,60 @@ import java.util.Locale;
 
 final class SpeechOutput {
     private TextToSpeech engine;
-    private boolean ready, closed;
-    private String pending;
+    private boolean ready, closed, warnedUnavailable;
     private Runnable completion;
     private final Handler handler = new Handler(Looper.getMainLooper());
     SpeechOutput(Context context) {
-        engine = new TextToSpeech(context.getApplicationContext(), status -> handler.post(() -> {
-            if (closed) return;
-            Locale locale = Locale.getDefault();
-            int language = status == TextToSpeech.SUCCESS ? engine.setLanguage(locale.getLanguage().equals("es") ? locale : new Locale("es")) : -1;
-            ready = language >= 0;
-            if (ready && pending != null) speak(pending); else if (!ready) finish();
-        }));
-        engine.setOnUtteranceProgressListener(new UtteranceProgressListener() {
-            @Override public void onStart(String id) { }
-            @Override public void onDone(String id) { handler.post(() -> finish()); }
-            @Override public void onError(String id) { handler.post(() -> finish()); }
-        });
+        try {
+            engine = new TextToSpeech(context.getApplicationContext(), status -> handler.post(() -> {
+                if (closed || engine == null) return;
+                try {
+                    Locale locale = Locale.getDefault();
+                    int language = status == TextToSpeech.SUCCESS ? engine.setLanguage(locale.getLanguage().equals("es") ? locale : new Locale("es")) : -1;
+                    ready = language >= 0;
+                    if (!ready) finish();
+                } catch (Throwable t) {
+                    ready = false;
+                    android.util.Log.e("ControlVoz", "TTS init failed", t);
+                    finish();
+                }
+            }));
+            engine.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                @Override public void onStart(String id) { }
+                @Override public void onDone(String id) { handler.post(() -> finish()); }
+                @Override public void onError(String id) { handler.post(() -> finish()); }
+            });
+        } catch (Throwable t) {
+            engine = null;
+            ready = false;
+            android.util.Log.e("ControlVoz", "TTS init failed", t);
+        }
     }
     void speak(String text) {
-        if (closed) return;
-        pending = text;
-        if (ready && engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "respuesta") == TextToSpeech.ERROR) finish();
+        if (closed || unavailable()) return;
+        if (engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "respuesta") == TextToSpeech.ERROR) finish();
     }
-    void speakOnce(String text, Runnable done) { completion = done; handler.postDelayed(this::finish, 8000); speak(text); }
+    void speakOnce(String text, Runnable done) {
+        if (closed || unavailable()) {
+            // Liberar también el PendingResult del receptor cuando se omite la voz.
+            close();
+            done.run();
+            return;
+        }
+        completion = done;
+        handler.postDelayed(this::finish, 8000);
+        speak(text);
+    }
+    private boolean unavailable() {
+        if (engine != null && ready) return false;
+        if (!warnedUnavailable) {
+            warnedUnavailable = true;
+            android.util.Log.w("ControlVoz", "TTS unavailable; skipping speech");
+        }
+        return true;
+    }
     private void finish() {
         if (completion != null) { Runnable done = completion; completion = null; close(); done.run(); }
     }
-    void close() { closed = true; handler.removeCallbacksAndMessages(null); engine.stop(); engine.shutdown(); }
+    void close() { closed = true; handler.removeCallbacksAndMessages(null); if (engine != null) { engine.stop(); engine.shutdown(); } }
 }
