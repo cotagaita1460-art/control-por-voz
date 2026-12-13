@@ -64,3 +64,18 @@ También probado: `bash -n scripts/release.sh`; auto-chequeos Java de aritmétic
 Sin probar: teléfono (pendiente usuario)
 
 **Límites:** temporizador inexacto, reemplaza al anterior y no sobrevive al reinicio; sonido sujeto a permisos/notificaciones y No molestar. TTS requiere voz española instalada. Palabras separadas por espacios; reemplazo literal distingue mayúsculas y acentos. Edición depende de las acciones que exponga la app; corte/borrado mediante pegado vacío requiere prueba real en cada editor. Publicación HTTP y permisos/llamadas reales pendientes; no se ejecutó release.sh ni se instaló este build.
+
+## v0.3 — 2026-12-12
+
+**Versión:** 0.3 (versionCode 3). Corrección de estabilidad crítica: el servicio de accesibilidad se caía al habilitarse (signal 9 / SIGKILL), dejando el teléfono lento por ciclos de crash/restart.
+
+**Qué se hizo:**
+- Completado `res/xml/accessibility_service.xml` con flags requeridos: `typeAllMask`, `canRequestTouchExplorationMode`, `canRequestEnhancedWebAccessibility`, `canRequestFilterKeyEvents`, `isAccessibilityTool="true"`. Eliminado atributo inválido `accessibilityFlags`.
+- Inicialización perezosa (lazy) de `LabelOverlay` y `AssistantCommands` en `ControlService.onServiceConnected` para evitar trabajo pesado en el arranque.
+- Protección `catch (Throwable)` en `onServiceConnected` y `onDestroy` con logging de errores.
+- TTS defensivo en `SpeechOutput` y `AssistantCommands`: `TextToSpeech` envuelto en try-catch; si falla, `speak()`/`say()` hacen no-op silencioso.
+- Build reproducible y servicio estable tras reinstalar limpio.
+
+**Probado:** servicio de accesibilidad arranca, enlaza y no crashea (log "Servicio de accesibilidad conectado; inicialización diferida"). No hay "Crashed service" ni signal 9 en logcat.
+
+**Sin probar:** comandos de voz/etiquetas/gestos en Waze; estabilidad prolongada; ausencia de pitido.
