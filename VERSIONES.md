@@ -105,3 +105,11 @@ Opciones numeradas temporales cuando una etiqueta coincide con varios controles,
 Probado en S20 con órdenes escritas y una app temporal: dos botones iguales mostraron 1 y 2; «opcion 2» activó el segundo. «mute» cambió STREAM_MUSIC de Muted false a true y «quitar silencio» volvió a false. Micrófono y voz no probados.
 
 Problema detectado: la primera pregunta hablada puede omitirse si el motor TTS aún inicia. Se corrige en la versión siguiente.
+
+## v0.7 — 2026-12-13
+
+Conserva la selección numerada y el control de silencio de v0.6. La pregunta hablada espera a que termine de inicializarse el sintetizador y se cancela al elegir o cancelar; acepta además «la primera», «la segunda» y «la tercera».
+
+**Probado:** compilada e instalada en S20. Una app temporal con dos botones iguales recibió la orden escrita «tocar Arjona»; el log registró dos coincidencias y el inicio de la respuesta hablada. «la primera» activó el primer botón. En v0.6 se probaron «opcion 2» y mute/quitar silencio (STREAM_MUSIC false→true→false). Se desinstaló la app temporal.
+
+**Pendiente:** reconocimiento por voz, comportamiento en la app de música de la captura y escucha audible; el volumen multimedia estaba en 0 y RECORD_AUDIO figura denegado. Los números duran 60 segundos y se invalidan si cambia la ventana o la opción. El silencio afecta al sonido multimedia.

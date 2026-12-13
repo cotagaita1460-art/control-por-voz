@@ -9,7 +9,8 @@ import java.util.Locale;
 
 final class SpeechOutput {
     private TextToSpeech engine;
-    private boolean ready, closed, warnedUnavailable;
+    private boolean ready, closed, warnedUnavailable, initialized;
+    private String pendingSpeech;
     private Runnable completion;
     private final Handler handler = new Handler(Looper.getMainLooper());
     SpeechOutput(Context context) {
@@ -19,29 +20,32 @@ final class SpeechOutput {
                 try {
                     Locale locale = Locale.getDefault();
                     int language = status == TextToSpeech.SUCCESS ? engine.setLanguage(locale.getLanguage().equals("es") ? locale : new Locale("es")) : -1;
-                    ready = language >= 0;
-                    if (!ready) finish();
+                    ready = language >= 0; initialized = true;
+                    if (ready && pendingSpeech != null) { String text = pendingSpeech; pendingSpeech = null; speak(text); }
+                    if (!ready) { pendingSpeech = null; finish(); }
                 } catch (Throwable t) {
-                    ready = false;
+                    ready = false; initialized = true; pendingSpeech = null;
                     android.util.Log.e("ControlVoz", "TTS init failed", t);
                     finish();
                 }
             }));
             engine.setOnUtteranceProgressListener(new UtteranceProgressListener() {
-                @Override public void onStart(String id) { }
+                @Override public void onStart(String id) { android.util.Log.i("ControlVoz", "Respuesta hablada iniciada"); }
                 @Override public void onDone(String id) { handler.post(() -> finish()); }
                 @Override public void onError(String id) { handler.post(() -> finish()); }
             });
         } catch (Throwable t) {
             engine = null;
-            ready = false;
+            ready = false; initialized = true;
             android.util.Log.e("ControlVoz", "TTS init failed", t);
         }
     }
     void speak(String text) {
+        if (!closed && !initialized && engine != null) { pendingSpeech = text; return; }
         if (closed || unavailable()) return;
         if (engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "respuesta") == TextToSpeech.ERROR) finish();
     }
+    void cancel() { pendingSpeech = null; if (engine != null) engine.stop(); }
     void speakOnce(String text, Runnable done) {
         if (closed || unavailable()) {
             // Liberar también el PendingResult del receptor cuando se omite la voz.

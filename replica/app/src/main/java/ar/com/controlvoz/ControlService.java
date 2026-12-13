@@ -199,15 +199,18 @@ public class ControlService extends AccessibilityService {
     }
     private void clearChoices() {
         choiceHandler.removeCallbacks(expireChoices);
+        if (!pendingChoices.isEmpty() && assistant != null) assistant.cancelSpeech();
         if (!pendingChoices.isEmpty() && labels != null) labels.clear();
         for (AccessibilityNodeInfo node : pendingChoices) node.recycle();
         pendingChoices.clear(); pendingBounds.clear(); pendingLabels.clear(); pendingWindow = -1;
     }
     private static int choiceNumber(String key) {
-        String value = key.replaceFirst("^(opcion|numero|la opcion|el numero) ", "");
+        String value = key.replaceFirst("^(opcion|numero|la opcion|el numero|la|el) ", "");
         if (value.matches("[0-9]{1,3}")) { int n = Integer.parseInt(value); return n == 0 ? -1 : n; }
         String[] words = {"uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce", "trece", "catorce", "quince", "dieciseis", "diecisiete", "dieciocho", "diecinueve", "veinte", "veintiuno", "veintidos", "veintitres", "veinticuatro", "veinticinco", "veintiseis", "veintisiete", "veintiocho", "veintinueve", "treinta", "treinta y uno", "treinta y dos", "treinta y tres", "treinta y cuatro", "treinta y cinco", "treinta y seis", "treinta y siete", "treinta y ocho", "treinta y nueve", "cuarenta"};
         if (value.equals("una") || value.equals("un") || value.equals("primera") || value.equals("primero")) return 1;
+        if (value.equals("segunda") || value.equals("segundo")) return 2;
+        if (value.equals("tercera") || value.equals("tercero")) return 3;
         for (int i = 0; i < words.length; i++) if (value.equals(words[i])) return i + 1;
         return 0;
     }

@@ -26,6 +26,7 @@ final class AssistantCommands {
     }
     void close() { if (speech != null) speech.close(); }
     void say(String text) { if (speech != null) speech.speak(text); }
+    void cancelSpeech() { if (speech != null) speech.cancel(); }
     private void reply(String text) { if (speech == null) return; say(text); notifyResult(context, text, false); }
     static void notifyResult(Context context, String text, boolean alarm) {
         if (!alarm && ListeningService.instance != null) { ListeningService.instance.notifyStatus(text); return; }
