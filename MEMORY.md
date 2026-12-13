@@ -81,3 +81,8 @@ Trabajo conjunto opencode + Codex: las reglas están en `AGENTS.md` (raíz del p
 - Resumen detallado y prioridades: `HANDOFF-CODEX-OPENCODE.md`. El estado confirmado y las pruebas se mantienen en `replica/build-log.md` y `replica/cobertura-voice-access.md`. El APK de etiquetas compilado al final de la sesión Codex no se instaló ni probó después del último cambio.
 - OpenContext: burbuja `01M9NXFZJC8745RF7PVZ02VBC2`, traspaso `01M9PFGB1YXD98V74N6A6DMCA0` (incluye enlace a conversación compartida).
 - OpenCode: sesión importada `ses_3251f3a569908e3fae5aaa3919` contiene resumen y enlace; confirmar selección del proyecto por directorio. La sesión original `ses_d942d9903ffeYAGBID0krnY2DN` sigue intacta.
+
+## v0.4 — control multimedia (2026-12-12)
+
+- Preparada e instalada: el control busca una sesión activa mediante acceso a notificaciones y le envía teclas directamente; no lee ni almacena notificaciones. Se añadió explicación del acceso en la app.
+- S20: probados pausa, reproducir, siguiente y anterior contra una sesión de prueba; pausado → reproducción → pausa en Morphe Music mediante órdenes escritas. Reconocimiento hablado y otros reproductores pendientes. El micrófono está sin permiso.

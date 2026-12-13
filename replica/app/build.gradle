@@ -2,5 +2,5 @@ apply plugin: 'com.android.application'
 android {
     namespace 'ar.com.controlvoz'
     compileSdk 35
-    defaultConfig { applicationId 'ar.com.controlvoz'; minSdk 26; targetSdk 35; versionCode 3; versionName '0.3' }
+    defaultConfig { applicationId 'ar.com.controlvoz'; minSdk 26; targetSdk 35; versionCode 4; versionName '0.4' }
 }

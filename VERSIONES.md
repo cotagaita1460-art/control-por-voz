@@ -79,3 +79,13 @@ Sin probar: teléfono (pendiente usuario)
 **Probado:** servicio de accesibilidad arranca, enlaza y no crashea (log "Servicio de accesibilidad conectado; inicialización diferida"). No hay "Crashed service" ni signal 9 en logcat.
 
 **Sin probar:** comandos de voz/etiquetas/gestos en Waze; estabilidad prolongada; ausencia de pitido.
+
+## v0.4 — 2026-12-12
+
+Corrección del control multimedia: seleccionar una sesión activa de reproducción mediante el acceso de Android a notificaciones y enviarle los comandos directamente, en lugar de depender de la sesión por defecto. La app explica el permiso y no almacena notificaciones. Se añaden variantes de comandos; subir y bajar volumen multimedia siguen usando el canal del sistema.
+
+**Problema:** Android enviaba comandos al reproductor predeterminado de teclas, que en el S20 podía ser YouTube detenido aun con otra app multimedia activa.
+
+**Probado:** compilación e instalación en S20 Ultra (Android 13); con acceso a notificaciones habilitado, una sesión de prueba recibió y procesó pausa, reproducir, siguiente y anterior; la aplicación de música existente pasó de pausada a reproducción y volvió a pausa mediante órdenes escritas. Sin el permiso, la app solicita activarlo. La app de prueba se desinstaló. El volumen multimedia permaneció en 0 durante la prueba con música.
+
+**Pendiente:** prueba con órdenes habladas, con reproductores adicionales y con múltiples sesiones reproduciendo. El micrófono de Control por voz figura sin permiso en el teléfono; la escucha de voz debe volver a habilitarse desde la app. Android concede al servicio acceso a notificaciones cuando se activa el control; este servicio no las lee ni las almacena.

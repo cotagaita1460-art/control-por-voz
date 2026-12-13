@@ -33,6 +33,10 @@ public class MainActivity extends Activity {
         TextView title = new TextView(this); title.setText("Control por voz"); title.setTextSize(26); layout.addView(title);
         TextView help = new TextView(this); help.setText("Ejemplos: abrir Calculadora · tocar Buscar · mostrar etiquetas · subir volumen · bajar volumen · pausa · reproducir · siguiente canción · escribir hola.\n\nPara controlar otra app, abrila primero y volvé aquí para dar la orden. El dictado inserta texto en el campo que tenga el foco."); help.setTextSize(16); layout.addView(help);
         Button settings = new Button(this); settings.setText("Ajustes de accesibilidad"); settings.setOnClickListener(v -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))); layout.addView(settings);
+        Button mediaAccess = new Button(this); mediaAccess.setText("Activar control de reproductores"); mediaAccess.setOnClickListener(v -> new AlertDialog.Builder(this)
+            .setTitle("Control de reproductores")
+            .setMessage("Para identificar el reproductor activo, Android requiere acceso a notificaciones. La app solo usa este acceso para controlar sesiones multimedia; no guarda notificaciones. Activá Control por voz: reproductores en la siguiente pantalla.")
+            .setNegativeButton("Cancelar", null).setPositiveButton("Abrir ajustes", (dialog, which) -> startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))).show()); layout.addView(mediaAccess);
         Button continuous = new Button(this); continuous.setText("Iniciar escucha continua"); continuous.setOnClickListener(v -> startContinuous()); layout.addView(continuous);
         Button stop = new Button(this); stop.setText("Detener escucha"); stop.setOnClickListener(v -> stopService(new Intent(this, ListeningService.class))); layout.addView(stop);
         Button speak = new Button(this); speak.setText("Hablar"); speak.setOnClickListener(v -> listen()); layout.addView(speak);

@@ -100,14 +100,12 @@ public class ControlService extends AccessibilityService {
     private String audioCommand(String key) {
         AudioManager audio = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
         int code = 0;
-        if (key.matches("(pausa|pausar|pausa la musica|pausar musica|pausar la musica|pausar reproduccion|pausa la reproduccion|detener musica|pausar contenido multimedia)")) code = KeyEvent.KEYCODE_MEDIA_PAUSE;
-        else if (key.matches("(reproducir|reproduce|reproduci|reanudar|reanuda|continuar|continua|reproducir musica|reproduce musica|reproducir la musica|reanudar musica|reanudar reproduccion|reproducir contenido multimedia)")) code = KeyEvent.KEYCODE_MEDIA_PLAY;
-        else if (key.matches("(siguiente|siguiente cancion|cancion siguiente|proxima cancion|pasar cancion|pasa la cancion|siguiente pista|siguiente tema)")) code = KeyEvent.KEYCODE_MEDIA_NEXT;
-        else if (key.matches("(anterior|cancion anterior|pista anterior|tema anterior|anterior cancion)")) code = KeyEvent.KEYCODE_MEDIA_PREVIOUS;
+        if (key.matches("(pausa|pausar|pausa la musica|pausala|parar la musica|detener la musica|pausar musica|pausar la musica|pausar reproduccion|pausa la reproduccion|detener musica|pausar contenido multimedia)")) code = KeyEvent.KEYCODE_MEDIA_PAUSE;
+        else if (key.matches("(reproducir|reproduce|reproduci|reanudar|reanuda|continuar|continua|reproducir musica|reproduce musica|reproducila|reproduce la musica|reanuda la musica|reanudar la musica|reproducir la musica|reanudar musica|reanudar reproduccion|reproducir contenido multimedia)")) code = KeyEvent.KEYCODE_MEDIA_PLAY;
+        else if (key.matches("(siguiente|siguiente cancion|siguiente la cancion|la siguiente cancion|cambia la cancion|cambiar cancion|cancion siguiente|proxima cancion|pasar cancion|pasa la cancion|siguiente pista|siguiente tema)")) code = KeyEvent.KEYCODE_MEDIA_NEXT;
+        else if (key.matches("(anterior|la cancion anterior|volver a la cancion anterior|cancion anterior|pista anterior|tema anterior|anterior cancion)")) code = KeyEvent.KEYCODE_MEDIA_PREVIOUS;
         if (code != 0) {
-            audio.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, code));
-            audio.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, code));
-            return "Orden enviada al reproductor";
+            return MediaControls.send(this, code);
         }
         int direction = 99;
         if (key.matches("(sube|subir|subi|aumenta|aumentar)( el)? volumen( de musica| multimedia)?") || key.equals("mas volumen")) direction = AudioManager.ADJUST_RAISE;
