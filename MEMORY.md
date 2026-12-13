@@ -27,6 +27,18 @@ Trabajo conjunto opencode + Codex: las reglas están en `AGENTS.md` (raíz del p
 - `replica/build-log.md` — bitácora compartida, entradas firmadas.
 - `replica/recon.md`, `replica/features.csv`, `replica/cobertura-voice-access.md` — recon.
 - `replica/app/src` — 6 clases Java + manifiesto + recursos (9 archivos).
+- `VERSIONES.md` — qué se hizo, qué falló y qué se probó en cada versión.
+- `AGENTS.md` — reglas de trabajo conjunto y publicación.
+
+## Publicación
+
+- Repo público: https://github.com/cotagaita1460-art/control-por-voz
+- APK siempre en el mismo enlace (última versión):
+  https://github.com/cotagaita1460-art/control-por-voz/releases/latest/download/control-por-voz.apk
+- Cada versión: entrada en `VERSIONES.md`, APK en `apk/control-por-voz-X.Y.apk`, commit,
+  etiqueta `vX.Y` y release. Lo hace `scripts/release.sh X.Y` (se niega a republicar un
+  número ya usado).
+- v0.1 publicada (2026-12-12) con el APK extraído del S20 (sha256 `7d39fe1c…`).
 
 ## Correcciones al recon viejo (verificadas en los artefactos)
 
