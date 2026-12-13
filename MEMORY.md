@@ -63,3 +63,9 @@ Trabajo conjunto opencode + Codex: las reglas están en `AGENTS.md` (raíz del p
 - Accesibilidad y captura de audio son permisos sensibles; probar en dispositivo real.
 - La memoria de open-context está en SQLite; el espejo JSON hay que regenerarlo antes de
   sincronizar (ver `scripts/` del repo de memoria).
+
+## Traspaso Codex → OpenCode (2026-12-12)
+
+- Resumen detallado y prioridades: `HANDOFF-CODEX-OPENCODE.md`. El estado confirmado y las pruebas se mantienen en `replica/build-log.md` y `replica/cobertura-voice-access.md`. El APK de etiquetas compilado al final de la sesión Codex no se instaló ni probó después del último cambio.
+- OpenContext: burbuja `01M9NXFZJC8745RF7PVZ02VBC2`, traspaso `01M9PFGB1YXD98V74N6A6DMCA0` (incluye enlace a conversación compartida).
+- OpenCode: sesión importada `ses_3251f3a569908e3fae5aaa3919` contiene resumen y enlace; confirmar selección del proyecto por directorio. La sesión original `ses_d942d9903ffeYAGBID0krnY2DN` sigue intacta.
