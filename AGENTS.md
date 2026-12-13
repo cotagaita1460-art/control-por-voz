@@ -32,7 +32,7 @@ App: `ar.com.controlvoz`, "Control por voz", Java + Gradle, sin servidor ni base
   17:23, actualizada 19:32. Hay dos rutas adb al mismo teléfono; usar siempre
   `-s R5CN606EP9T`.
 - Implementado: escucha continua en servicio en primer plano con captura propia de audio
-  (API 34+) y modo compatible; alias de apps (Waze = "weiss"); abrir apps; tocar y
+  (API 33, Android 13+) y modo compatible; alias de apps (Waze = "weiss"); abrir apps; tocar y
   mantener por etiquetas con desambiguación; desplazamiento; gestos; volumen y teclas
   multimedia; dictado y edición básica; overlay de etiquetas; temporizador; reintento.
 - Probado por escrito en el teléfono: volumen multimedia (15→14→15) y "pausa" entregada a
@@ -57,7 +57,7 @@ Después de instalar, anotar en la bitácora versión, `lastUpdateTime` y qué s
 
 ## Publicar una versión (obligatorio en cada build que se pruebe)
 
-Repo público: `cotagaita1460-art/control-por-voz`. Cada versión deja tres cosas:
+Repo privado (bajar el APK requiere iniciar sesión en GitHub): `cotagaita1460-art/control-por-voz`. Cada versión deja tres cosas:
 
 1. **Entrada en `VERSIONES.md`** (`## vX.Y`): qué se hizo, problemas detectados, cómo se
    resolvieron y qué quedó probado y sin probar. Se escribe **antes** de publicar.

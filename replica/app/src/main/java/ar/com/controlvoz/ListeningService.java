@@ -10,6 +10,7 @@ import android.speech.SpeechRecognizer;
 import java.util.ArrayList;
 
 public class ListeningService extends Service implements RecognitionListener {
+    static ListeningService instance;
     private static final String CHANNEL = "escucha";
     private static final String STOP = "ar.com.controlvoz.STOP";
     private SpeechRecognizer recognizer;
@@ -24,6 +25,7 @@ public class ListeningService extends Service implements RecognitionListener {
     @Override public int onStartCommand(Intent intent, int flags, int id) {
         if (intent != null && STOP.equals(intent.getAction())) { stopSelf(); return START_NOT_STICKY; }
         if (running) return START_NOT_STICKY;
+        instance = this;
         getSystemService(NotificationManager.class).createNotificationChannel(new NotificationChannel(CHANNEL, "Escucha por voz", NotificationManager.IMPORTANCE_LOW));
         startForeground(21, notification("Iniciando escucha"));
         if (!SpeechRecognizer.isRecognitionAvailable(this)) { stopSelf(); return START_NOT_STICKY; }
@@ -37,7 +39,7 @@ public class ListeningService extends Service implements RecognitionListener {
         PendingIntent open = PendingIntent.getActivity(this, 2, new Intent(this, MainActivity.class), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Builder(this, CHANNEL).setSmallIcon(android.R.drawable.ic_btn_speak_now).setContentTitle("Control por voz").setContentText(message).setContentIntent(open).setOngoing(true).addAction(new Notification.Action.Builder(null, "Detener", pending).build()).build();
     }
-    private void notifyStatus(String message) { getSystemService(NotificationManager.class).notify(21, notification(message)); }
+    void notifyStatus(String message) { getSystemService(NotificationManager.class).notify(21, notification(message)); }
     private void listen() {
         if (!running) return;
         Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
@@ -129,5 +131,5 @@ public class ListeningService extends Service implements RecognitionListener {
         Intent launch = getPackageManager().getLaunchIntentForPackage(found.get(0).activityInfo.packageName);
         if (launch != null) { launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(launch); }
     }
-    @Override public void onDestroy() { running = false; handler.removeCallbacksAndMessages(null); closeAudio(); if (recognizer != null) { recognizer.cancel(); recognizer.destroy(); recognizer = null; } super.onDestroy(); }
+    @Override public void onDestroy() { instance = null; running = false; handler.removeCallbacksAndMessages(null); closeAudio(); if (recognizer != null) { recognizer.cancel(); recognizer.destroy(); recognizer = null; } super.onDestroy(); }
 }

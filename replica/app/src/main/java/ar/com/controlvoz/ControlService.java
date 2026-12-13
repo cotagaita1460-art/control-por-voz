@@ -18,13 +18,21 @@ import java.util.Locale;
 public class ControlService extends AccessibilityService {
     static ControlService instance;
     private LabelOverlay labels;
-    @Override protected void onServiceConnected() { instance = this; labels = new LabelOverlay(this); }
-    @Override public void onDestroy() { if (labels != null) labels.clear(); instance = null; super.onDestroy(); }
+    private AssistantCommands assistant;
+    @Override protected void onServiceConnected() { instance = this; labels = new LabelOverlay(this); if (assistant == null) assistant = new AssistantCommands(this); }
+    @Override public void onDestroy() { if (labels != null) labels.clear(); if (assistant != null) assistant.close(); instance = null; super.onDestroy(); }
     @Override public void onAccessibilityEvent(AccessibilityEvent event) { if (labels != null && event.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) labels.onWindowChanged(event.getWindowId(), event.getPackageName()); }
     @Override public void onInterrupt() { }
     void runCommand(String command) {
         android.util.Log.i("ControlVoz", "Ejecutando comando en servicio");
         String key = MainActivity.normalize(command).replaceAll("[\\s.,!?¿¡;:]+$", "").trim(); boolean done = false;
+        if (assistant.run(key)) return;
+        if (TextEditing.matches(key)) {
+            String result = TextEditing.run(this, getRootInActiveWindow(), key, command);
+            Toast.makeText(this, result, Toast.LENGTH_LONG).show();
+            if (result.equals("Edición realizada")) assistant.say(result);
+            return;
+        }
         if (tryAudioCommand(key)) return;
         if (key.equals("mostrar etiquetas") || key.equals("muestra etiquetas") || key.equals("mostra etiquetas") || key.equals("mostrar las etiquetas")) done = labels != null && labels.show();
         else if (key.equals("ocultar etiquetas") || key.equals("oculta etiquetas") || key.equals("ocultar las etiquetas")) { if (labels != null) labels.clear(); done = true; }
@@ -49,7 +57,6 @@ public class ControlService extends AccessibilityService {
             if (result == 2) { Toast.makeText(this, "Hay varios controles con esa etiqueta; nombrá uno de forma más precisa", Toast.LENGTH_LONG).show(); return; }
             done = result == 1;
         }
-        else if (key.equals("copiar") || key.equals("cortar") || key.equals("pegar") || key.equals("seleccionar todo") || key.equals("seleccionar todo el texto") || key.equals("eliminar todo") || key.equals("borrar todo")) done = editCommand(key);
         else if (key.matches("(deslizar|desliza|deslizarse|desliza el dedo) (hacia )?(izquierda|derecha|arriba|abajo)")) done = swipe(key);
         else if (key.equals("abajo") || key.equals("arriba") || key.matches("(desplazar|desplaza|desplazate|baja|sube) (hacia )?(abajo|arriba)")) done = scroll(getRootInActiveWindow(), key.contains("abajo") ? AccessibilityNodeInfo.ACTION_SCROLL_FORWARD : AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD);
         android.util.Log.i("ControlVoz", "Resultado de la acción: " + done);
@@ -81,21 +88,6 @@ public class ControlService extends AccessibilityService {
         if (audio.isVolumeFixed()) return "El dispositivo no permite cambiar este volumen";
         try { audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, AudioManager.FLAG_SHOW_UI); return "Volumen multimedia ajustado"; }
         catch (SecurityException e) { return "Android no permitió cambiar el volumen"; }
-    }
-    private boolean editCommand(String key) {
-        AccessibilityNodeInfo root = getRootInActiveWindow(); if (root == null) return false;
-        AccessibilityNodeInfo target = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT); root.recycle();
-        if (target == null) return false;
-        try {
-            if (!target.isEditable() || target.isPassword()) return false;
-            if (key.equals("copiar")) return target.performAction(AccessibilityNodeInfo.ACTION_COPY);
-            if (key.equals("cortar")) return target.performAction(AccessibilityNodeInfo.ACTION_CUT);
-            if (key.equals("pegar")) return target.performAction(AccessibilityNodeInfo.ACTION_PASTE);
-            if (key.equals("eliminar todo") || key.equals("borrar todo")) { Bundle b = new Bundle(); b.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, ""); return target.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, b); }
-            CharSequence text = target.getText(); if (text == null) return false;
-            Bundle b = new Bundle(); b.putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, 0); b.putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, text.length());
-            return target.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, b);
-        } finally { target.recycle(); }
     }
     private boolean swipe(String key) {
         DisplayMetrics metrics = getResources().getDisplayMetrics(); float w = metrics.widthPixels, h = metrics.heightPixels; Path path = new Path();

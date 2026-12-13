@@ -10,7 +10,6 @@ import android.content.pm.ResolveInfo;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.provider.AlarmClock;
 import android.provider.Settings;
 import android.speech.RecognizerIntent;
 import android.view.inputmethod.InputMethodManager;
@@ -25,8 +24,10 @@ import java.util.Locale;
 public class MainActivity extends Activity {
     private TextView status;
     private EditText input;
+    private AssistantCommands assistant;
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        assistant = new AssistantCommands(this);
         ScrollView scroll = new ScrollView(this);
         LinearLayout layout = new LinearLayout(this); layout.setOrientation(LinearLayout.VERTICAL); layout.setPadding(32, 32, 32, 32); scroll.addView(layout);
         TextView title = new TextView(this); title.setText("Control por voz"); title.setTextSize(26); layout.addView(title);
@@ -40,6 +41,31 @@ public class MainActivity extends Activity {
         Button alias = new Button(this); alias.setText("Enseñar nombre de una aplicación"); alias.setOnClickListener(v -> teachAlias()); layout.addView(alias);
         Button list = new Button(this); list.setText("Ver aplicaciones disponibles"); list.setOnClickListener(v -> showApps()); layout.addView(list);
         status = new TextView(this); status.setTextSize(16); layout.addView(status); setContentView(scroll);
+        showCommandHelp(getIntent());
+        if (!getPreferences(MODE_PRIVATE).getBoolean("call_permissions_requested", false)) {
+            getPreferences(MODE_PRIVATE).edit().putBoolean("call_permissions_requested", true).apply();
+            ArrayList<String> needed = new ArrayList<>();
+            for (String permission : new String[]{Manifest.permission.CALL_PHONE, Manifest.permission.READ_CONTACTS})
+                if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) needed.add(permission);
+            if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) needed.add(Manifest.permission.POST_NOTIFICATIONS);
+            if (!needed.isEmpty()) requestPermissions(needed.toArray(new String[0]), 6);
+        }
+    }
+    @Override protected void onDestroy() { assistant.close(); super.onDestroy(); }
+    @Override protected void onNewIntent(Intent intent) { super.onNewIntent(intent); setIntent(intent); showCommandHelp(intent); }
+    private void showCommandHelp(Intent intent) {
+        if (!intent.getBooleanExtra(AssistantCommands.SHOW_HELP, false)) return;
+        intent.removeExtra(AssistantCommands.SHOW_HELP);
+        new AlertDialog.Builder(this).setTitle("Qué podés decir").setMessage(
+                "Abrir\nAbrir Calculadora; abrir una app por su nombre o alias.\n\n"
+                + "Navegación\nAtrás; inicio; recientes; notificaciones; ajustes rápidos; bloquear pantalla; captura de pantalla; menú de apagado; tocar Buscar; mantener pulsado Buscar; mostrar etiquetas; ocultar etiquetas.\n\n"
+                + "Desplazamiento\nArriba; abajo; deslizar hacia izquierda, derecha, arriba o abajo.\n\n"
+                + "Volumen\nSubir volumen; bajar volumen; silenciar; activar sonido; pausa; reproducir; siguiente canción; canción anterior.\n\n"
+                + "Dictado y edición\nEscribir hola; selecciona todo el texto; copia; corta; pega; borra lo seleccionado; pon el cursor al principio o final; borra las 2 palabras anteriores o siguientes; reemplaza hola por buen día; borrar todo. Reemplazar distingue mayúsculas y acentos.\n\n"
+                + "Llamadas\nLlama a un nombre de contacto o a un número. Con permiso llama directamente; sin permiso abre el marcador.\n\n"
+                + "Asistente\nQué hora es; pon un temporizador de 5 minutos o 30 segundos; cancela el temporizador; calcula 2*(3+4). % calcula el resto.\n\n"
+                + "Ayuda\nQué puedo decir; qué puedo hacer; detener escucha (durante escucha continua).")
+                .setPositiveButton("Cerrar", null).show();
     }
     @Override protected void onResume() { super.onResume(); status.setText(ControlService.instance == null ? "Servicio de accesibilidad desactivado." : "Servicio de accesibilidad activo."); }
     private void startContinuous() {
@@ -69,15 +95,9 @@ public class MainActivity extends Activity {
     static String normalize(String text) { return Normalizer.normalize(text.toLowerCase(Locale.ROOT).trim(), Normalizer.Form.NFD).replaceAll("\\p{M}+", "").replaceAll("\\s+", " "); }
     private void execute(String raw) {
         String command = raw.trim().replaceAll("[\\s.,!?¿¡;:]+$", ""); String key = normalize(command); if (key.isEmpty()) return; status.setText("Orden: " + command);
+        if (assistant.run(key)) return;
         String[] prefixes = {"abrir ", "abre ", "abri ", "abrime "};
         for (String prefix : prefixes) if (key.startsWith(prefix) && !key.equals("abrir notificaciones")) { openApp(command.substring(prefix.length()).replaceFirst("(?i)^(la aplicaci[oó]n |aplicaci[oó]n |la app |app )", "")); return; }
-        if (key.matches("temporizador [0-9]+ (minuto|minutos|segundo|segundos)")) {
-            String[] parts = key.split(" "); int value;
-            try { value = Integer.parseInt(parts[1]); if (parts[2].startsWith("minuto")) value = Math.multiplyExact(value, 60); }
-            catch (ArithmeticException | NumberFormatException e) { status.setText("Duración inválida."); return; }
-            Intent timer = new Intent(AlarmClock.ACTION_SET_TIMER).putExtra(AlarmClock.EXTRA_LENGTH, value).putExtra(AlarmClock.EXTRA_SKIP_UI, false);
-            try { startActivity(timer); } catch (Exception e) { status.setText("No hay una app de reloj disponible."); } return;
-        }
         if (ControlService.instance == null) { status.setText("Activá primero el servicio de accesibilidad."); return; }
         if (ControlService.instance.tryAudioCommand(command)) return;
         moveTaskToBack(true);

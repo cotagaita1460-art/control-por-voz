@@ -40,3 +40,27 @@ y pulsación larga.
 
 **Para probar:** Voice Access de Google también está activo y pelea por el micrófono;
 conviene desactivarlo mientras se prueba esta app.
+
+## v0.2 — 2026-12-12
+
+Preparada para publicar; el número interno lo cambia `scripts/release.sh` al publicar.
+
+**Qué se hizo:**
+- Llamadas por nombre exacto/parcial o número; no elige contactos ambiguos ni uno de varios números. Solicita contactos y llamadas una vez; sin permiso abre el marcador y avisa.
+- Hora por voz sintética en español y notificación (actualiza la de escucha cuando está activa).
+- Temporizador propio en minutos/segundos con AlarmManager inexacto, cancelación, receptor privado, notificación sonora y voz al terminar.
+- Calculadora aritmética sin evaluación dinámica: paréntesis, signos, coma decimal y resto `%`; entradas inválidas reciben una respuesta de error.
+- Edición del campo enfocado: selección total, copia/corte/pegado, borrar selección o palabras, cursor al principio/final y reemplazo de texto. Confirmaciones por voz y avisos ante límites de accesibilidad.
+- Catálogo «qué puedo decir / hacer» agrupado por función, disponible desde órdenes escritas y habladas.
+- Publicación: primero draft, subida HTTP 201 y consulta del asset `uploaded`, luego publicación. Validación interna del APK archivado y recompilación limpia si no coincide. Sin staging indiscriminado ni etiquetas/push forzados; errores HTTP/git detienen el proceso.
+- Documentada la descarga privada y corregida la referencia de captura propia a API 33 / Android 13.
+
+**Problemas detectados y solución:** el temporizador escrito anterior abría otra app y no compartía ejecución con voz; ahora ambos usan el mismo asistente. La selección total podía confundirse con una etiqueta: la edición se despacha antes de tocar etiquetas. La publicación podía dejar releases sin APK o reutilizar un APK de otra versión: se añadieron las guardas anteriores.
+
+Probado: compilación local (gradle assembleDebug)
+
+También probado: `bash -n scripts/release.sh`; auto-chequeos Java de aritmética y rangos de palabras. Sin dependencias nuevas.
+
+Sin probar: teléfono (pendiente usuario)
+
+**Límites:** temporizador inexacto, reemplaza al anterior y no sobrevive al reinicio; sonido sujeto a permisos/notificaciones y No molestar. TTS requiere voz española instalada. Palabras separadas por espacios; reemplazo literal distingue mayúsculas y acentos. Edición depende de las acciones que exponga la app; corte/borrado mediante pegado vacío requiere prueba real en cada editor. Publicación HTTP y permisos/llamadas reales pendientes; no se ejecutó release.sh ni se instaló este build.

@@ -20,6 +20,18 @@ Trabajo conjunto opencode + Codex: las reglas están en `AGENTS.md` (raíz del p
 - Sin probar de punta a punta: órdenes habladas, etiquetas en Waze, gestos.
 - SHA del APK instalado ≠ APK local: el build no es reproducible; no prueba divergencia.
 
+### v0.2 (sin publicar, implementada, **sin probar en teléfono**)
+
+- Llamadas por voz: `CALL_PHONE` / `READ_CONTACTS` con caída a `ACTION_DIAL` cuando falta
+  permiso.
+- Edición de texto completa vía accesibilidad: seleccionar, copiar, cortar, pegar,
+  borrar rangos, mover cursor, reemplazar.
+- Asistente básico sin red: hora por TTS, temporizador con `AlarmManager` inexacto +
+  cancelación, calculadora con parser propio.
+- Catálogo "qué puedo decir" con salida por TTS.
+- Correcciones en `scripts/release.sh`: release en draft hasta verificar asset,
+  validación del APK archivado, staging explícito (sin `add -A` ni `tag -f`).
+
 ## Documentos
 
 - `replica/ambas-apps.md` — funcionamiento y funciones reales de las dos apps (evidencia

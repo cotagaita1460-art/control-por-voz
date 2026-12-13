@@ -10,6 +10,8 @@ Descargar en el teléfono y abrir el archivo:
 
 **https://github.com/cotagaita1460-art/control-por-voz/releases/latest/download/control-por-voz.apk**
 
+El repo y las APK son privados: para descargar inicia sesión en GitHub con una cuenta autorizada.
+
 Ese enlace siempre baja la última versión. En el teléfono hay que permitir "instalar
 apps desconocidas" para el navegador la primera vez.
 
