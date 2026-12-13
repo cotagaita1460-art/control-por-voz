@@ -90,3 +90,7 @@ Trabajo conjunto opencode + Codex: las reglas están en `AGENTS.md` (raíz del p
 ## v0.5 — dictado (2026-12-13)
 
 - Corregido el tratamiento del texto de sugerencia en campos vacíos. Instalada y probada en S20 con un campo Android de prueba y órdenes escritas: sugerencia → Paris; Paris → ParisParis. App temporal eliminada. Pendiente voz y prueba específica en música; micrófono sin permiso.
+
+## v0.6 — opciones y silencio (2026-12-13)
+
+- Números temporales para desambiguar etiquetas, autorizados por el usuario; selección por número y silencio multimedia. En S20, órdenes escritas seleccionaron la segunda de dos opciones y cambiaron mute false → true → false. TTS puede omitir la primera pregunta durante su inicialización; corregir en siguiente versión. Voz no probada.

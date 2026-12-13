@@ -97,3 +97,11 @@ Corrección del control multimedia: seleccionar una sesión activa de reproducci
 **Probado:** compilada e instalada en S20 Ultra. En un campo de prueba con sugerencia, la orden escrita «escribir Paris» produjo «Paris»; repetir la orden produjo «ParisParis», conservando contenido real. La app temporal de prueba se desinstaló y el servicio de accesibilidad sigue habilitado.
 
 **Pendiente:** probar por voz y en el campo concreto de la app de música; el permiso de micrófono figura denegado.
+
+## v0.6 — 2026-12-13
+
+Opciones numeradas temporales cuando una etiqueta coincide con varios controles, respuesta por número y cancelación. Comandos de silencio y restauración del sonido multimedia ampliados.
+
+Probado en S20 con órdenes escritas y una app temporal: dos botones iguales mostraron 1 y 2; «opcion 2» activó el segundo. «mute» cambió STREAM_MUSIC de Muted false a true y «quitar silencio» volvió a false. Micrófono y voz no probados.
+
+Problema detectado: la primera pregunta hablada puede omitirse si el motor TTS aún inicia. Se corrige en la versión siguiente.

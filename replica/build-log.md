@@ -32,3 +32,6 @@ EN CURSO — codex — corregir selección y control de sesiones multimedia; pru
 
 EN CURSO — codex — corregir dictado sobre textos de sugerencia — 2026-12-13
 2026-12-13 — codex: corrección de dictado: isShowingHintText distingue sugerencia de texto real; preserva selección y texto auténtico. v0.5 compilada (assembleDebug offline BUILD SUCCESSFUL), instalada en S20 (`versionCode=5`, `lastUpdateTime=2026-12-13 01:32:16`). Mediante órdenes escritas en un EditText temporal con hint: primer resultado Paris, segundo ParisParis. Paquete temporal eliminado; servicio de accesibilidad habilitado. Pendiente probar voz y app de música; RECORD_AUDIO denegado. FIN — codex — dictado.
+
+EN CURSO — codex — desambiguación numerada y silencio multimedia — 2026-12-13
+2026-12-13 — codex: v0.6 instalada; app temporal con dos botones Arjona mostró 1 y 2 y «opcion 2» produjo Seleccion 2. «mute» y «quitar silencio» cambiaron dumpsys STREAM_MUSIC Muted false→true→false. Log advirtió TTS unavailable al primer pedido mientras inicializa; corregir en siguiente versión. Voz sin probar.

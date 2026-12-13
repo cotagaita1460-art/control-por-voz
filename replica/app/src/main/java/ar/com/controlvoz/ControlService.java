@@ -3,6 +3,9 @@ package ar.com.controlvoz;
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.GestureDescription;
 import android.graphics.Path;
+import android.graphics.Rect;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.DisplayMetrics;
 import android.os.Bundle;
 import android.content.Context;
@@ -19,6 +22,13 @@ public class ControlService extends AccessibilityService {
     static ControlService instance;
     private LabelOverlay labels;
     private AssistantCommands assistant;
+    private final ArrayList<AccessibilityNodeInfo> pendingChoices = new ArrayList<>();
+    private final ArrayList<Rect> pendingBounds = new ArrayList<>();
+    private final ArrayList<String> pendingLabels = new ArrayList<>();
+    private final Handler choiceHandler = new Handler(Looper.getMainLooper());
+    private final Runnable expireChoices = () -> clearChoices();
+    private int pendingAction;
+    private int pendingWindow = -1;
     @Override protected void onServiceConnected() {
         try {
             android.util.Log.i("ControlVoz", "Conectando servicio de accesibilidad");
@@ -46,6 +56,7 @@ public class ControlService extends AccessibilityService {
     }
     @Override public void onDestroy() {
         android.util.Log.i("ControlVoz", "Destruyendo servicio de accesibilidad");
+        clearChoices();
         if (labels != null) labels.clear();
         if (assistant != null) assistant.close();
         instance = null;
@@ -56,6 +67,11 @@ public class ControlService extends AccessibilityService {
     void runCommand(String command) {
         android.util.Log.i("ControlVoz", "Ejecutando comando en servicio");
         String key = MainActivity.normalize(command).replaceAll("[\\s.,!?¿¡;:]+$", "").trim(); boolean done = false;
+        if (!pendingChoices.isEmpty()) {
+            if (key.equals("cancelar") || key.equals("cancelar seleccion")) { clearChoices(); Toast.makeText(this, "Selección cancelada", Toast.LENGTH_SHORT).show(); return; }
+            int number = choiceNumber(key);
+            if (number != 0) { selectChoice(number); return; }
+        }
         if (getAssistant().run(key)) return;
         if (TextEditing.matches(key)) {
             String result = TextEditing.run(this, getRootInActiveWindow(), key, command);
@@ -78,13 +94,13 @@ public class ControlService extends AccessibilityService {
         else if (key.matches("^(mantener pulsado|mantene pulsado|mantener presionado|mantene presionado) .+")) {
             String label = command.replaceFirst("(?iu)^(mantener|mantené|mantene) (pulsado|presionado) ", "");
             int result = clickLabel(getRootInActiveWindow(), label, AccessibilityNodeInfo.ACTION_LONG_CLICK);
-            if (result == 2) { Toast.makeText(this, "Hay varios controles con esa etiqueta", Toast.LENGTH_LONG).show(); return; } done = result == 1;
+            if (result == 2) return; done = result == 1;
         }
         else if (key.matches("^(tocar|toca|pulsa|pulsar|presionar|presiona|seleccionar|selecciona) .+")) {
             AccessibilityNodeInfo root = getRootInActiveWindow();
             if (root == null) android.util.Log.w("ControlVoz", "No hay ventana activa para seleccionar etiqueta");
             int result = clickLabel(root, command.substring(command.indexOf(' ') + 1), AccessibilityNodeInfo.ACTION_CLICK);
-            if (result == 2) { Toast.makeText(this, "Hay varios controles con esa etiqueta; nombrá uno de forma más precisa", Toast.LENGTH_LONG).show(); return; }
+            if (result == 2) return;
             done = result == 1;
         }
         else if (key.matches("(deslizar|desliza|deslizarse|desliza el dedo) (hacia )?(izquierda|derecha|arriba|abajo)")) done = swipe(key);
@@ -110,11 +126,11 @@ public class ControlService extends AccessibilityService {
         int direction = 99;
         if (key.matches("(sube|subir|subi|aumenta|aumentar)( el)? volumen( de musica| multimedia)?") || key.equals("mas volumen")) direction = AudioManager.ADJUST_RAISE;
         else if (key.matches("(baja|bajar|bajame|bajale|disminuye|disminuir)( el)? volumen( de musica| multimedia)?") || key.equals("menos volumen")) direction = AudioManager.ADJUST_LOWER;
-        else if (key.matches("(silenciar|silencia|silencia el volumen|silenciar volumen|silenciar musica|silencia la musica)")) direction = AudioManager.ADJUST_MUTE;
-        else if (key.matches("(activar sonido|activar el sonido|activa el sonido|quitar silencio|quitar el silencio|desilenciar)")) direction = AudioManager.ADJUST_UNMUTE;
+        else if (key.matches("(silenciar|silencia|silencia el volumen|silenciar volumen|silenciar musica|silencia la musica|silenciar sonido|silenciar el sonido|silencia el sonido|poner silencio|poner en silencio|mute|mutear)")) direction = AudioManager.ADJUST_MUTE;
+        else if (key.matches("(activar sonido|activar el sonido|activa el sonido|quitar silencio|quitar el silencio|desilenciar|desmutear|quitar mute|sacar mute|sacar el silencio|activar volumen)")) direction = AudioManager.ADJUST_UNMUTE;
         if (direction == 99) return null;
         if (audio.isVolumeFixed()) return "El dispositivo no permite cambiar este volumen";
-        try { audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, AudioManager.FLAG_SHOW_UI); return "Volumen multimedia ajustado"; }
+        try { audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, AudioManager.FLAG_SHOW_UI); return direction == AudioManager.ADJUST_MUTE ? "Sonido multimedia silenciado" : direction == AudioManager.ADJUST_UNMUTE ? "Sonido multimedia activado" : "Volumen multimedia ajustado"; }
         catch (SecurityException e) { return "Android no permitió cambiar el volumen"; }
     }
     private boolean swipe(String key) {
@@ -157,14 +173,55 @@ public class ControlService extends AccessibilityService {
         return 0;
     }
     private int clickLabel(AccessibilityNodeInfo root, String label, int action) {
+        clearChoices();
         if (root == null) return 0; String wanted = labelKey(label); ArrayList<Match> matches = new ArrayList<>();
         collectMatches(root, wanted, matches); root.recycle(); int best = 0;
         for (Match match : matches) best = Math.max(best, match.score);
         ArrayList<AccessibilityNodeInfo> choices = new ArrayList<>();
         for (Match match : matches) if (match.score == best && best > 0 && !choices.contains(match.node)) choices.add(match.node);
-        int result = choices.size() > 1 ? 2 : choices.size() == 1 && choices.get(0).performAction(action) ? 1 : 0;
+        int result = choices.size() > 1 ? beginChoices(choices, action) : choices.size() == 1 && choices.get(0).performAction(action) ? 1 : 0;
         android.util.Log.i("ControlVoz", "Resultado de selección por etiqueta: " + result + ", coincidencias: " + choices.size());
         for (Match match : matches) match.node.recycle(); return result;
+    }
+    private int beginChoices(ArrayList<AccessibilityNodeInfo> choices, int action) {
+        if (choices.size() > 40) { Toast.makeText(this, "Hay demasiadas opciones; nombrá una con más detalle", Toast.LENGTH_LONG).show(); return 2; }
+        for (AccessibilityNodeInfo node : choices) {
+            pendingChoices.add(AccessibilityNodeInfo.obtain(node));
+            Rect bounds = new Rect(); node.getBoundsInScreen(bounds); pendingBounds.add(bounds);
+            pendingLabels.add(labelKey(LabelOverlay.labelForInteractive(node)));
+        }
+        pendingAction = action; pendingWindow = choices.get(0).getWindowId();
+        if (!getLabels().showChoices(pendingChoices)) { clearChoices(); Toast.makeText(this, "No pude mostrar las opciones", Toast.LENGTH_LONG).show(); return 2; }
+        choiceHandler.postDelayed(expireChoices, 60000);
+        String prompt = "Hay " + choices.size() + " opciones. Decí el número que querés";
+        Toast.makeText(this, prompt, Toast.LENGTH_LONG).show(); getAssistant().say(prompt);
+        return 2;
+    }
+    private void clearChoices() {
+        choiceHandler.removeCallbacks(expireChoices);
+        if (!pendingChoices.isEmpty() && labels != null) labels.clear();
+        for (AccessibilityNodeInfo node : pendingChoices) node.recycle();
+        pendingChoices.clear(); pendingBounds.clear(); pendingLabels.clear(); pendingWindow = -1;
+    }
+    private static int choiceNumber(String key) {
+        String value = key.replaceFirst("^(opcion|numero|la opcion|el numero) ", "");
+        if (value.matches("[0-9]{1,3}")) { int n = Integer.parseInt(value); return n == 0 ? -1 : n; }
+        String[] words = {"uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce", "trece", "catorce", "quince", "dieciseis", "diecisiete", "dieciocho", "diecinueve", "veinte", "veintiuno", "veintidos", "veintitres", "veinticuatro", "veinticinco", "veintiseis", "veintisiete", "veintiocho", "veintinueve", "treinta", "treinta y uno", "treinta y dos", "treinta y tres", "treinta y cuatro", "treinta y cinco", "treinta y seis", "treinta y siete", "treinta y ocho", "treinta y nueve", "cuarenta"};
+        if (value.equals("una") || value.equals("un") || value.equals("primera") || value.equals("primero")) return 1;
+        for (int i = 0; i < words.length; i++) if (value.equals(words[i])) return i + 1;
+        return 0;
+    }
+    private void selectChoice(int number) {
+        if (number < 1 || number > pendingChoices.size()) { Toast.makeText(this, "Decí un número entre 1 y " + pendingChoices.size(), Toast.LENGTH_LONG).show(); return; }
+        int index = number - 1; AccessibilityNodeInfo root = getRootInActiveWindow();
+        boolean sameWindow = root != null && root.getWindowId() == pendingWindow;
+        if (root != null) root.recycle();
+        AccessibilityNodeInfo node = pendingChoices.get(index); Rect bounds = new Rect();
+        boolean valid = sameWindow && node.refresh() && node.isVisibleToUser() && node.isEnabled();
+        if (valid) { node.getBoundsInScreen(bounds); valid = bounds.equals(pendingBounds.get(index)) && labelKey(LabelOverlay.labelForInteractive(node)).equals(pendingLabels.get(index)); }
+        boolean done = valid && node.performAction(pendingAction);
+        clearChoices();
+        Toast.makeText(this, done ? "Orden ejecutada" : "Las opciones cambiaron; repetí la orden", Toast.LENGTH_LONG).show();
     }
     private void collectMatches(AccessibilityNodeInfo node, String wanted, ArrayList<Match> matches) {
         if (!node.isVisibleToUser()) return;

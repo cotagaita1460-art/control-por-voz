@@ -25,6 +25,17 @@ final class LabelOverlay {
         clear(); AccessibilityNodeInfo root = service.getRootInActiveWindow(); if (root == null) return false;
         windowId = root.getWindowId(); targetPackage = String.valueOf(root.getPackageName()); collect(root); root.recycle(); return !labels.isEmpty();
     }
+    boolean showChoices(ArrayList<AccessibilityNodeInfo> choices) {
+        clear();
+        if (choices.isEmpty()) return false;
+        windowId = choices.get(0).getWindowId();
+        targetPackage = String.valueOf(choices.get(0).getPackageName());
+        for (int i = 0; i < choices.size(); i++) {
+            Rect bounds = new Rect(); choices.get(i).getBoundsInScreen(bounds);
+            if (bounds.isEmpty() || !addLabel(String.valueOf(i + 1), bounds)) { clear(); return false; }
+        }
+        return true;
+    }
     void onWindowChanged(int id, CharSequence pkg) {
         if (windowId == -1 || service.getPackageName().contentEquals(pkg == null ? "" : pkg)) return;
         AccessibilityNodeInfo root = service.getRootInActiveWindow();
@@ -68,13 +79,13 @@ final class LabelOverlay {
         if (s.matches("[A-Z0-9_]{3,}") && s.contains("_")) return "";
         s = s.replaceAll("\\s+", " "); return s.length() > 48 ? s.substring(0, 45) + "…" : s;
     }
-    private void addLabel(String name, Rect bounds) {
+    private boolean addLabel(String name, Rect bounds) {
         TextView text = new TextView(service); text.setText(name); text.setTextColor(Color.WHITE); text.setTextSize(13); text.setPadding(8, 3, 8, 3); text.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         GradientDrawable bg = new GradientDrawable(); bg.setColor(Color.rgb(20, 65, 145)); bg.setCornerRadius(8); bg.setStroke(2, Color.WHITE); text.setBackground(bg);
         WindowManager.LayoutParams p = new WindowManager.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, -3);
         p.gravity = Gravity.TOP | Gravity.LEFT; p.x = Math.max(0, bounds.left); p.y = Math.max(0, bounds.top);
-        try { wm.addView(text, p); labels.add(text); } catch (RuntimeException e) { android.util.Log.w("ControlVoz", "No se pudo mostrar una etiqueta", e); }
+        try { wm.addView(text, p); labels.add(text); return true; } catch (RuntimeException e) { android.util.Log.w("ControlVoz", "No se pudo mostrar una etiqueta", e); return false; }
     }
     void clear() { for (View v : labels) try { wm.removeView(v); } catch (IllegalArgumentException ignored) {} labels.clear(); seen.clear(); windowId = -1; targetPackage = null; }
 }
