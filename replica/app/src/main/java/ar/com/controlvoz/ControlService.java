@@ -129,7 +129,9 @@ public class ControlService extends AccessibilityService {
         if (root == null) return false;
         AccessibilityNodeInfo target = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT);
         if (target == null || !target.isEditable() || target.isPassword()) return false;
-        CharSequence existing = target.getText(); String previous = existing == null ? "" : existing.toString();
+        // Algunos campos exponen su sugerencia en getText() mientras están vacíos.
+        CharSequence existing = target.isShowingHintText() ? null : target.getText();
+        String previous = existing == null ? "" : existing.toString();
         int start = target.getTextSelectionStart(), end = target.getTextSelectionEnd();
         if (start < 0 || end < 0 || start > previous.length() || end > previous.length()) { start = previous.length(); end = start; }
         int lo = Math.min(start, end), hi = Math.max(start, end); String updated = previous.substring(0, lo) + text + previous.substring(hi);

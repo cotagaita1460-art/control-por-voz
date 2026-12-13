@@ -86,3 +86,7 @@ Trabajo conjunto opencode + Codex: las reglas están en `AGENTS.md` (raíz del p
 
 - Preparada e instalada: el control busca una sesión activa mediante acceso a notificaciones y le envía teclas directamente; no lee ni almacena notificaciones. Se añadió explicación del acceso en la app.
 - S20: probados pausa, reproducir, siguiente y anterior contra una sesión de prueba; pausado → reproducción → pausa en Morphe Music mediante órdenes escritas. Reconocimiento hablado y otros reproductores pendientes. El micrófono está sin permiso.
+
+## v0.5 — dictado (2026-12-13)
+
+- Corregido el tratamiento del texto de sugerencia en campos vacíos. Instalada y probada en S20 con un campo Android de prueba y órdenes escritas: sugerencia → Paris; Paris → ParisParis. App temporal eliminada. Pendiente voz y prueba específica en música; micrófono sin permiso.

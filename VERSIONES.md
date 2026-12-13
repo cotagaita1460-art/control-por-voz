@@ -89,3 +89,11 @@ Corrección del control multimedia: seleccionar una sesión activa de reproducci
 **Probado:** compilación e instalación en S20 Ultra (Android 13); con acceso a notificaciones habilitado, una sesión de prueba recibió y procesó pausa, reproducir, siguiente y anterior; la aplicación de música existente pasó de pausada a reproducción y volvió a pausa mediante órdenes escritas. Sin el permiso, la app solicita activarlo. La app de prueba se desinstaló. El volumen multimedia permaneció en 0 durante la prueba con música.
 
 **Pendiente:** prueba con órdenes habladas, con reproductores adicionales y con múltiples sesiones reproduciendo. El micrófono de Control por voz figura sin permiso en el teléfono; la escucha de voz debe volver a habilitarse desde la app. Android concede al servicio acceso a notificaciones cuando se activa el control; este servicio no las lee ni las almacena.
+
+## v0.5 — 2026-12-13
+
+**Corrección:** el dictado distingue la sugerencia de un campo vacío del contenido real usando la propiedad de accesibilidad de Android; conserva el texto real y la selección.
+
+**Probado:** compilada e instalada en S20 Ultra. En un campo de prueba con sugerencia, la orden escrita «escribir Paris» produjo «Paris»; repetir la orden produjo «ParisParis», conservando contenido real. La app temporal de prueba se desinstaló y el servicio de accesibilidad sigue habilitado.
+
+**Pendiente:** probar por voz y en el campo concreto de la app de música; el permiso de micrófono figura denegado.
