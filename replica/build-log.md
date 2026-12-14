@@ -58,3 +58,6 @@ FIN — codex — v0.13 instalada en S20. lint y build exitosos. Vista previa Ha
 EN CURSO — codex — integrar Chanchito Rive en la aplicación Android — 2026-12-13
 
 FIN — codex — Chanchito Rive integrado en panel, selector y mascota flotante. assembleDebug y lintDebug exitosos. Recurso del APK cotejado con el repositorio chanchito. S20 ausente en adb devices. Prueba física pendiente.
+EN CURSO — codex — verificar mascota Rive en S20 — 2026-12-13
+
+FIN — codex — S20 SM-G988B por USB. adb install -r Success, versionName 0.14, lastUpdateTime 2026-12-13 22:18:35. Panel y selector visibles, Bailando cambia entre capturas separadas por 0,6 s, mascota visible sobre Inicio. Voz pendiente.
