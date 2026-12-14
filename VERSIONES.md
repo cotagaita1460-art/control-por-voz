@@ -153,3 +153,9 @@ S20 Android 13: Music pasó de reproducción a pausa y se vio el globo «Música
 Animación por deformación del retrato original: parpadeo, respiración, orejas atentas, gesto pensativo, movimiento de mandíbula durante síntesis, balanceo con música y saludo al tocar. Las expresiones se pueden probar en Mi chanchito. Respeta la desactivación de animaciones en Android.
 
 Lint y compilación exitosos. Instalada en S20 y grabada la vista previa Hablando. Pendiente evaluar con diálogo real.
+
+## v0.14 — Chanchito animado
+
+La mascota usa Rive en el panel, en la vista previa de expresiones y como compañero flotante. En el S20 Ultra se comprobó el movimiento al seleccionar Bailando y la visibilidad sobre la pantalla de inicio. La reacción a una orden hablada queda pendiente de prueba.
+
+El APK publicado coincide con el instalado en el S20 Ultra. SHA-256 `1fb81a6d72937eb8101af737dde90ef45075cb70ee02fdb65ced8f12cdd35efe`.
