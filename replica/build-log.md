@@ -55,3 +55,6 @@ FIN — codex — v0.12 instalada en S20; lintDebug y assembleDebug exitosos. PL
 EN CURSO — codex — animación facial del compañero — 2026-12-13
 
 FIN — codex — v0.13 instalada en S20. lint y build exitosos. Vista previa Hablando grabada en ux/chanchito-hablando.mp4. Pendiente diálogo real.
+EN CURSO — codex — integrar Chanchito Rive en la aplicación Android — 2026-12-13
+
+FIN — codex — Chanchito Rive integrado en panel, selector y mascota flotante. assembleDebug y lintDebug exitosos. Recurso del APK cotejado con el repositorio chanchito. S20 ausente en adb devices. Prueba física pendiente.

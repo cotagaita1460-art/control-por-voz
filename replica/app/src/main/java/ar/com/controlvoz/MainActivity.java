@@ -65,6 +65,7 @@ public class MainActivity extends Activity {
         card.setPadding(24,24,24,24);
         card.setBackground(Pig.surface(0xff242e49,28));
         Pig.Face portrait = new Pig.Face(this);
+        Pig.showDashboard(portrait);
         int portraitSize = Math.round(70 * getResources().getDisplayMetrics().density);
         card.addView(portrait, portraitSize, portraitSize);
         LinearLayout caption = new LinearLayout(this);
@@ -90,14 +91,13 @@ public class MainActivity extends Activity {
         LinearLayout box=new LinearLayout(this); box.setPadding(32,20,32,20); box.setOrientation(LinearLayout.VERTICAL);
         Pig.Face preview=new Pig.Face(this); box.addView(preview,140,140);
         Spinner poses = new Spinner(this);
-        String[] states={"Descansando","Escuchando","Procesando","Hablando","Con música","Saludar"};
+        String[] states=Pig.Face.POSES;
         poses.setContentDescription("Probar expresión");
         poses.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,states));
         poses.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
             public void onNothingSelected(AdapterView<?> parent){}
             public void onItemSelected(AdapterView<?> parent,android.view.View item,int index,long id){
-                preview.mood=states[index]; preview.music=index==4;
-                if(index==5) preview.greet(); preview.invalidate();
+                preview.show(states[index]);
             }
         });
         box.addView(poses);
