@@ -183,3 +183,9 @@ En el S20 Ultra se verificó que Menta se conserva al reabrir la app y que los b
 En Android 13 y posteriores, Control por voz usa la conexión con el editor activo para insertar el dictado en el cursor o reemplazar la selección. Si el editor no está disponible o se usa una versión anterior de Android, se comprueba también la sugerencia que expone el campo.
 
 En el S20 Ultra se probaron órdenes escritas en el buscador de música y en Ajustes. Los dos campos recibieron solo el texto solicitado. En música se verificó además la continuación y el reemplazo de una selección. Quedan pendientes la prueba hablada y la verificación en Android 10.
+
+## v0.19 — Dictado en campos de chat
+
+Cuando el editor no ofrece una conexión directa y publica «Mensaje» como texto de ejemplo sin indicar la posición del cursor, el dictado reconoce ese y otros ejemplos habituales de chat.
+
+En el S20 se reprodujo «Mensajehola» con v0.18 en un campo de prueba. Con v0.19 la misma orden escrita produjo «hola». Se comprobó la continuación del dictado y la conservación de «Mensaje» como borrador con el cursor al final. WhatsApp abrió la pantalla de registro. Queda pendiente la prueba hablada en un chat real.

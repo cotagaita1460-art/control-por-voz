@@ -9,12 +9,27 @@ final class TextEditing {
     private static String fieldValue(AccessibilityNodeInfo node) {
         CharSequence value = node.getText();
         if (value == null || node.isShowingHintText()) return "";
+        String text = value.toString();
+        int start = node.getTextSelectionStart();
+        int end = node.getTextSelectionEnd();
+        if (start > 0 || end > 0) return text;
+
         CharSequence hint = node.getHintText();
         if (hint == null) hint = node.getExtras().getCharSequence(
                 "androidx.view.accessibility.AccessibilityNodeInfoCompat.HINT_TEXT_KEY");
-        if (android.text.TextUtils.equals(value, hint)
-                && node.getTextSelectionStart() <= 0 && node.getTextSelectionEnd() <= 0) return "";
-        return value.toString();
+        if (!android.text.TextUtils.isEmpty(hint)) {
+            return android.text.TextUtils.equals(value, hint) ? "" : text;
+        }
+
+        // Algunos editores de chat publican el ejemplo como único texto sin informar el cursor.
+        // Si hay una selección disponible o acciones de copia, respetamos el borrador.
+        if (node.getActionList().contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_COPY)
+                || node.getActionList().contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_CUT)) return text;
+        String label = MainActivity.normalize(text).replaceAll("[.…]+$", "").trim();
+        if (label.matches("mensaje|escribe (un |tu )?mensaje|escribi (un |tu )?mensaje|message|type a message")) {
+            return "";
+        }
+        return text;
     }
 
     static boolean insert(AccessibilityNodeInfo node, String insertion) {
