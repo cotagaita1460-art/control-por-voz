@@ -35,7 +35,7 @@ final class LabelOverlay {
         AccessibilityNodeInfo root = service.getRootInActiveWindow();
         if (root == null) return false;
         String pkg = String.valueOf(root.getPackageName());
-        if (service.getPackageName().equals(pkg)) { root.recycle(); return !labels.isEmpty(); }
+        if (service.getPackageName().equals(pkg)) { root.recycle(); removeLabels(); return false; }
         removeLabels(); windowId = root.getWindowId(); targetPackage = pkg;
         collect(root); root.recycle(); return !labels.isEmpty();
     }
@@ -50,7 +50,8 @@ final class LabelOverlay {
         }
         return true;
     }
-    void onWindowChanged(int id, CharSequence pkg) {
+    void onWindowChanged(int id, CharSequence pkg, boolean enteredDashboard) {
+        if (enteredDashboard && showingLabels) { removeLabels(); return; }
         if (service.getPackageName().contentEquals(pkg == null ? "" : pkg)) return;
         if (showingLabels) { if (!refreshScheduled) { refreshScheduled = true; handler.postDelayed(refreshLabels, 500); } return; }
         if (windowId == -1) return;
@@ -103,6 +104,6 @@ final class LabelOverlay {
         p.gravity = Gravity.TOP | Gravity.LEFT; p.x = Math.max(0, bounds.left); p.y = Math.max(0, bounds.top);
         try { wm.addView(text, p); labels.add(text); return true; } catch (RuntimeException e) { android.util.Log.w("ControlVoz", "No se pudo mostrar una etiqueta", e); return false; }
     }
-    private void removeLabels() { for (View v : labels) try { wm.removeView(v); } catch (IllegalArgumentException ignored) {} labels.clear(); seen.clear(); windowId = -1; targetPackage = null; }
+    private void removeLabels() { for (View v : labels) try { wm.removeViewImmediate(v); } catch (IllegalArgumentException ignored) {} labels.clear(); seen.clear(); windowId = -1; targetPackage = null; }
     void clear() { showingLabels = false; handler.removeCallbacks(refreshLabels); refreshScheduled = false; removeLabels(); }
 }

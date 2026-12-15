@@ -70,12 +70,21 @@ public class ControlService extends AccessibilityService {
     }
     @Override public void onAccessibilityEvent(AccessibilityEvent event) {
         int type = event.getEventType();
-        if (labels != null && (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || type == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED || type == AccessibilityEvent.TYPE_VIEW_SCROLLED)) labels.onWindowChanged(event.getWindowId(), event.getPackageName());
+        if (labels != null && (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || type == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED || type == AccessibilityEvent.TYPE_VIEW_SCROLLED)) labels.onWindowChanged(event.getWindowId(), event.getPackageName(),
+                type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && MainActivity.class.getName().contentEquals(event.getClassName() == null ? "" : event.getClassName()));
     }
     @Override public void onInterrupt() { }
+    boolean hideLabelsIfRequested(String key) {
+        if (!key.matches("(?:por favor[, ]+)?(?:ocultar|oculta|ocultame|esconder|esconde|escondeme|quita|quitar|desactivar|desactiva) (?:(?:todas )?las )?etiquetas?(?: de (?:la )?pantalla)?(?:[, ]+por favor)?")) return false;
+        clearChoices(false);
+        if (labels != null) labels.clear();
+        Toast.makeText(this, "Etiquetas ocultas", Toast.LENGTH_SHORT).show();
+        return true;
+    }
     void runCommand(String command) {
         android.util.Log.i("ControlVoz", "Ejecutando comando en servicio");
         String key = MainActivity.normalize(command).replaceAll("[\\s.,!?¿¡;:]+$", "").trim(); boolean done = false;
+        if (hideLabelsIfRequested(key)) return;
         if (!pendingChoices.isEmpty()) {
             if (key.equals("cancelar") || key.equals("cancelar seleccion")) { clearChoices(); Toast.makeText(this, "Selección cancelada", Toast.LENGTH_SHORT).show(); return; }
             int number = choiceNumber(key);
@@ -91,7 +100,6 @@ public class ControlService extends AccessibilityService {
         }
         if (tryAudioCommand(key)) return;
         if (key.matches("(mostrar|muestra|mostra|mostrame|muestrame|mostrarme) (las |todas las )?etiquetas")) { clearChoices(false); done = getLabels().show(); }
-        else if (key.matches("(ocultar|oculta|ocultame|esconder|esconde|quita|quitar) (las |todas las )?etiquetas")) { clearChoices(false); if (labels != null) labels.clear(); done = true; }
         else if (key.equals("atras") || key.equals("volver") || key.equals("ir atras")) done = performGlobalAction(GLOBAL_ACTION_BACK);
         else if (key.equals("inicio") || key.equals("ir a inicio") || key.equals("ir al inicio") || key.equals("ir a la pagina principal") || key.equals("pagina principal")) done = performGlobalAction(GLOBAL_ACTION_HOME);
         else if (key.equals("aplicaciones recientes") || key.equals("recientes") || key.equals("mostrar aplicaciones recientes") || key.equals("ver las aplicaciones recientes")) done = performGlobalAction(GLOBAL_ACTION_RECENTS);

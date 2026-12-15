@@ -22,6 +22,15 @@ final class Pig {
         ControlService control = ControlService.instance;
         if (control != null && control.pig != null) portrait.show(control.pig.displayMood());
     }
+    private static boolean dashboardVisible;
+    static void dashboardVisible(boolean visible) {
+        dashboardVisible = visible;
+        ControlService service = ControlService.instance;
+        if (service != null && service.pig != null) service.pig.updateVisibility();
+    }
+    private void updateVisibility() {
+        if (face != null) face.setVisibility(dashboardVisible ? View.GONE : View.VISIBLE);
+    }
     private boolean music;
     private String displayMood() {
         return music && "Descansando".equals(mood) ? "Al ritmo" : mood;
@@ -220,7 +229,7 @@ final class Pig {
         }
         frame.width=size; frame.height=size; clamp();
         face.setAlpha(prefs.getInt("alpha",95)/100f);
-        wm.updateViewLayout(face,frame); setMood(mood);
+        wm.updateViewLayout(face,frame); updateVisibility(); setMood(mood);
     }
 
     void clamp() {

@@ -61,3 +61,6 @@ FIN — codex — Chanchito Rive integrado en panel, selector y mascota flotante
 EN CURSO — codex — verificar mascota Rive en S20 — 2026-12-13
 
 FIN — codex — S20 SM-G988B por USB. adb install -r Success, versionName 0.14, lastUpdateTime 2026-12-13 22:18:35. Panel y selector visibles, Bailando cambia entre capturas separadas por 0,6 s, mascota visible sobre Inicio. Voz pendiente.
+EN CURSO — codex — inicio rosa, tutorial, tamaño y ocultar etiquetas — 2026-12-14
+
+FIN — codex — v0.15 instalada en S20. assembleDebug y lintDebug exitosos. Se recorrieron los cinco pasos del tutorial, se seleccionaron 240 dp y se restauraron 100 dp. Sobre Inicio se midieron 1→16→1 ventanas de la app (mascota y 15 etiquetas) al mostrar y ocultar mediante órdenes escritas. Voz real pendiente.

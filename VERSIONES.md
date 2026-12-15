@@ -159,3 +159,9 @@ Lint y compilación exitosos. Instalada en S20 y grabada la vista previa Habland
 La mascota usa Rive en el panel, en la vista previa de expresiones y como compañero flotante. En el S20 Ultra se comprobó el movimiento al seleccionar Bailando y la visibilidad sobre la pantalla de inicio. La reacción a una orden hablada queda pendiente de prueba.
 
 El APK publicado coincide con el instalado en el S20 Ultra. SHA-256 `1fb81a6d72937eb8101af737dde90ef45075cb70ee02fdb65ced8f12cdd35efe`.
+
+## v0.15 — Inicio y tutorial
+
+El inicio incorpora la mascota animada, accesos a voz y escritura, y un tutorial de cinco pasos. El tamaño flotante puede ajustarse entre 48 y 240 dp. «Ocultar etiquetas» retira los nombres de inmediato y cancela la selección pendiente.
+
+En el S20 Ultra se recorrió el tutorial, se probó el tamaño máximo y se restauró el valor previo. En Inicio se contaron 15 etiquetas después de la orden escrita de mostrarlas y cero después de ocultarlas. La prueba de reconocimiento con voz real sigue pendiente.
