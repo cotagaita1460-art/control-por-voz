@@ -171,3 +171,9 @@ En el S20 Ultra se recorrió el tutorial, se probó el tamaño máximo y se rest
 Mantené presionado el chanchito flotante para abrir la app. El gesto usa el tiempo de presión larga configurado en Android. El toque corto inicia la escucha y el arrastre mueve la mascota. El tutorial y los ajustes de la mascota describen los tres gestos.
 
 En el S20 Ultra se comprobó que el panel aparece antes de levantar el dedo, que el toque corto inicia el servicio de escucha sobre Inicio y que el arrastre mueve la mascota sin abrir el panel.
+
+## v0.17 — Configuración y colores
+
+Configuración comparte el diseño de Inicio y reúne los ajustes de accesibilidad, mascota y escucha, el tutorial y el botón Actualizar app. Desde allí se abre la última versión publicada en GitHub para descargar el APK. El inicio se simplificó quitando los accesos rápidos a WhatsApp y música. En Apariencia se puede elegir rosa, menta, lavanda o cielo.
+
+En el S20 Ultra se verificó que Menta se conserva al reabrir la app y que los botones de accesibilidad y actualización abren los destinos correspondientes. Después de la prueba se restauró Rosa.

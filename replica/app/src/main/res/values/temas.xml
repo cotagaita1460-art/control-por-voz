@@ -1,0 +1,38 @@
+<resources>
+    <style name="TemaRosa" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">#b62360</item>
+        <item name="android:alertDialogTheme">@style/DialogoRosa</item>
+    </style>
+    <style name="DialogoRosa" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">#b62360</item>
+        <item name="android:colorBackground">#fce3eb</item>
+        <item name="android:textColorPrimary">#39142e</item>
+    </style>
+    <style name="TemaMenta" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">#207259</item>
+        <item name="android:alertDialogTheme">@style/DialogoMenta</item>
+    </style>
+    <style name="DialogoMenta" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">#207259</item>
+        <item name="android:colorBackground">#e0f4ec</item>
+        <item name="android:textColorPrimary">#143a34</item>
+    </style>
+    <style name="TemaLavanda" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">#7042a0</item>
+        <item name="android:alertDialogTheme">@style/DialogoLavanda</item>
+    </style>
+    <style name="DialogoLavanda" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">#7042a0</item>
+        <item name="android:colorBackground">#efe7fa</item>
+        <item name="android:textColorPrimary">#332746</item>
+    </style>
+    <style name="TemaCielo" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">#226899</item>
+        <item name="android:alertDialogTheme">@style/DialogoCielo</item>
+    </style>
+    <style name="DialogoCielo" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">#226899</item>
+        <item name="android:colorBackground">#e3f0fa</item>
+        <item name="android:textColorPrimary">#19344c</item>
+    </style>
+</resources>

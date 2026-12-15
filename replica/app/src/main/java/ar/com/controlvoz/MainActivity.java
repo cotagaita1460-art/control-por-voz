@@ -26,10 +26,13 @@ public class MainActivity extends Activity {
     private EditText input;
     private AssistantCommands assistant;
     @Override public void onCreate(Bundle state) {
-        setTheme(android.R.style.Theme_Material_Light_NoActionBar);
+        int saved = getPreferences(MODE_PRIVATE).getInt("palette",0);
+        theme = Palette.values()[saved >= 0 && saved < Palette.values().length ? saved : 0];
+        setTheme(theme.style);
         super.onCreate(state);
         assistant = new AssistantCommands(this);
-        buildHome();
+        if (state != null) draft = state.getString("draft","");
+        if (state != null && state.getBoolean("settings")) options(); else buildHome();
         showCommandHelp(getIntent());
         if (!getPreferences(MODE_PRIVATE).getBoolean("call_permissions_requested", false)) {
             getPreferences(MODE_PRIVATE).edit().putBoolean("call_permissions_requested", true).apply();
@@ -40,7 +43,22 @@ public class MainActivity extends Activity {
             if (!needed.isEmpty()) requestPermissions(needed.toArray(new String[0]), 6);
         }
     }
-    private static final int INK = 0xff39142e, PINK = 0xfffce3eb, MINT = 0xff64e4d1, WHITE = 0xffffffff;
+    private enum Palette {
+        ROSA("Rosa", R.style.TemaRosa, 0xff39142e, 0xfffce3eb, 0xff64e4d1, 0xffb62360),
+        MENTA("Menta", R.style.TemaMenta, 0xff143a34, 0xffe0f4ec, 0xff99e9c8, 0xff207259),
+        LAVANDA("Lavanda", R.style.TemaLavanda, 0xff332746, 0xffefe7fa, 0xffd8c0fb, 0xff7042a0),
+        CIELO("Cielo", R.style.TemaCielo, 0xff19344c, 0xffe3f0fa, 0xff9ad8f6, 0xff226899);
+        final String label;
+        final int style, ink, background, highlight, accent;
+        Palette(String label, int style, int ink, int background, int highlight, int accent) {
+            this.label=label; this.style=style; this.ink=ink; this.background=background;
+            this.highlight=highlight; this.accent=accent;
+        }
+    }
+    private Palette theme;
+    private static final int WHITE = 0xffffffff;
+    private boolean settingsOpen;
+    private String draft = "";
     private boolean resumed;
     private TextView access;
     private Button accessButton;
@@ -68,77 +86,133 @@ public class MainActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setGravity(android.view.Gravity.CENTER); return row;
     }
-    private void buildHome() {
-        ScrollView scroll = new ScrollView(this); scroll.setFillViewport(true); scroll.setBackgroundColor(PINK);
-        getWindow().setStatusBarColor(PINK); getWindow().setNavigationBarColor(PINK);
+    private LinearLayout page() {
+        ScrollView scroll = new ScrollView(this); scroll.setFillViewport(true); scroll.setBackgroundColor(theme.background);
+        getWindow().setStatusBarColor(theme.background); getWindow().setNavigationBarColor(theme.background);
         getWindow().getDecorView().setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         LinearLayout home = new LinearLayout(this); home.setOrientation(LinearLayout.VERTICAL);
         home.setGravity(android.view.Gravity.CENTER_HORIZONTAL); home.setFocusableInTouchMode(true);
         home.setPadding(dp(18),dp(12),dp(18),dp(16)); scroll.addView(home);
+        setContentView(scroll);
+        return home;
+    }
+    private void buildHome() {
+        settingsOpen = false;
+        LinearLayout home = page();
         LinearLayout header=row(); place(home,header,-1,-2,0);
-        header.addView(text("Control por voz",23,INK,true),new LinearLayout.LayoutParams(0,-2,1));
-        header.addView(action("Tutorial",INK,WHITE,()->tutorial(0)));
-        Button settings=action("⚙",INK,WHITE,this::options); settings.setContentDescription("Ajustes"); place(header,settings,48,48,0);
-        LinearLayout banner=row(); banner.setPadding(dp(14),dp(8),dp(8),dp(8)); banner.setBackground(Pig.surface(INK,dp(19))); place(home,banner,-1,-2,12);
-        access=text("",15,WHITE,false); banner.addView(access,new LinearLayout.LayoutParams(0,-2,1));
-        accessButton=action("Activar",INK,MINT,()->startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
-        banner.addView(accessButton);
-
+        header.addView(text("Control por voz",23,theme.ink,true),new LinearLayout.LayoutParams(0,-2,1));
+        header.addView(action("Tutorial",theme.ink,WHITE,()->tutorial(0)));
+        Button settings=action("⚙",theme.ink,WHITE,this::options); settings.setContentDescription("Configuración"); place(header,settings,48,48,0);
+        accessBanner(home);
         home.addView(new android.view.View(this),new LinearLayout.LayoutParams(1,0,1));
         Pig.Face portrait=new Pig.Face(this); Pig.showDashboard(portrait);
-        android.graphics.drawable.GradientDrawable circle=Pig.surface(WHITE,dp(200)); circle.setStroke(dp(3),MINT);
+        android.graphics.drawable.GradientDrawable circle=Pig.surface(WHITE,dp(200)); circle.setStroke(dp(3),theme.highlight);
         portrait.setBackground(circle); portrait.setOnClickListener(v->configurePig()); portrait.setContentDescription("Personalizar chanchito");
         int diameter=Math.min(270,Math.min(getResources().getConfiguration().screenWidthDp-64,
                 Math.max(140,getResources().getConfiguration().screenHeightDp-430)));
         place(home,portrait,diameter,diameter,22);
-        place(home,text("¡Hola! ¿Qué hacemos?",23,INK,true),-2,-2,12);
-        status=text("Tocá el micrófono y hablame",15,INK,false); status.setGravity(android.view.Gravity.CENTER); place(home,status,-1,-2,4);
+        place(home,text("¡Hola! ¿Qué hacemos?",23,theme.ink,true),-2,-2,12);
+        status=text("Tocá el micrófono y hablame",15,theme.ink,false); status.setGravity(android.view.Gravity.CENTER); place(home,status,-1,-2,4);
         home.addView(new android.view.View(this),new LinearLayout.LayoutParams(1,0,1));
-        LinearLayout chips=row(); place(home,chips,-1,-2,14);
-        chips.addView(action("Abrir WhatsApp",INK,WHITE,()->execute("Abrir WhatsApp")));
-        android.view.View spacer=new android.view.View(this); chips.addView(spacer,dp(8),1);
-        chips.addView(action("Pausar música",INK,WHITE,()->execute("pausa")));
         ImageButton mic=new ImageButton(this); mic.setImageResource(R.drawable.ic_mic_home);
-        mic.setContentDescription("Hablar"); mic.setBackground(Pig.surface(0xffb62360,dp(50)));
+        mic.setContentDescription("Hablar"); mic.setBackground(Pig.surface(theme.accent,dp(50)));
         mic.setOnClickListener(v->listen()); mic.setElevation(dp(3)); place(home,mic,68,68,12);
         home.addView(new android.view.View(this),new LinearLayout.LayoutParams(1,0,.5f));
         LinearLayout composer=row(); composer.setBackground(Pig.surface(WHITE,dp(30))); composer.setPadding(dp(14),dp(4),dp(4),dp(4)); place(home,composer,-1,-2,14);
         input=new EditText(this); input.setSingleLine(true); input.setTextSize(16); input.setBackgroundColor(0);
-        input.setTextColor(INK); input.setHintTextColor(0xff705565); input.setHint("Escribir una orden");
+        input.setTextColor(theme.ink); input.setHintTextColor(theme.ink); input.setHint("Escribir una orden");
         input.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEND);
         input.setOnEditorActionListener((v,id,event)->{boolean enter=event!=null && event.getKeyCode()==android.view.KeyEvent.KEYCODE_ENTER;
             if(id!=android.view.inputmethod.EditorInfo.IME_ACTION_SEND && !enter)return false;
             if(enter && event.getAction()!=android.view.KeyEvent.ACTION_DOWN)return true;
              sendWritten();return true;});
         composer.addView(input,new LinearLayout.LayoutParams(0,-2,1));
-        Button send=action("→",MINT,INK,this::sendWritten); send.setContentDescription("Ejecutar orden escrita"); place(composer,send,48,48,0);
-        setContentView(scroll);
+        Button send=action("→",theme.highlight,theme.ink,this::sendWritten); send.setContentDescription("Ejecutar orden escrita"); place(composer,send,48,48,0);
+        input.setText(draft);
+        updateAccess();
+    }
+    private void accessBanner(LinearLayout parent) {
+        LinearLayout banner=row(); banner.setPadding(dp(14),dp(8),dp(8),dp(8)); banner.setBackground(Pig.surface(theme.ink,dp(19))); place(parent,banner,-1,-2,12);
+        access=text("",15,WHITE,false); banner.addView(access,new LinearLayout.LayoutParams(0,-2,1));
+        accessButton=action("Activar",theme.ink,theme.highlight,()->startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
+        banner.addView(accessButton);
+
     }
     private void sendWritten() {
         ((InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(input.getWindowToken(),0);
         execute(input.getText().toString());
     }
     private void options() {
-        String[] items={"Mi chanchito","Iniciar escucha continua","Detener escucha","Accesibilidad","Control de reproductores","Enseñar nombre de una aplicación","Aplicaciones disponibles","Tutorial"};
-        new AlertDialog.Builder(this).setTitle("Ajustes").setItems(items,(dialog,i)->{
-            switch(i) {
-                case 0: configurePig(); break;
-                case 1: startContinuous(); break;
-                case 2: stopService(new Intent(this,ListeningService.class)); break;
-                case 3: startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); break;
-                case 4: new AlertDialog.Builder(this).setTitle(items[i]).setMessage("Activá el acceso a notificaciones de Control por voz para controlar el reproductor activo.").setNegativeButton("Cancelar",null).setPositiveButton("Abrir ajustes",(d,w)->startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))).show(); break;
-                case 5: teachAlias(); break;
-                case 6: showApps(); break;
-                case 7: tutorial(0); break;
-            }
-        }).show();
+        if (!settingsOpen && input != null) draft=input.getText().toString();
+        settingsOpen=true;
+        LinearLayout page=page();
+        LinearLayout header=row(); place(page,header,-1,-2,0);
+        Button back=action("‹",theme.ink,WHITE,this::buildHome);
+        back.setContentDescription("Volver al inicio"); place(header,back,48,48,0);
+        TextView title=text("Configuración",23,theme.ink,true); title.setPadding(dp(14),0,0,0);
+        header.addView(title,new LinearLayout.LayoutParams(0,-2,1));
+        accessBanner(page);
+        updateAccess();
+        section(page,"Apariencia");
+        setting(page,"Color de la app · "+theme.label,this::chooseColor);
+        setting(page,"Mi chanchito",this::configurePig);
+        section(page,"Control por voz");
+        setting(page,"Iniciar escucha continua",this::startContinuous);
+        setting(page,"Detener escucha",()->{stopService(new Intent(this,ListeningService.class)); status.setText("Escucha detenida");});
+        setting(page,"Control de reproductores",()->new AlertDialog.Builder(this).setTitle("Control de reproductores")
+            .setMessage("Activá el acceso a notificaciones de Control por voz para controlar el reproductor activo.")
+            .setNegativeButton("Cancelar",null).setPositiveButton("Abrir ajustes",(d,w)->startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))).show());
+        setting(page,"Enseñar nombre de una aplicación",this::teachAlias);
+        setting(page,"Aplicaciones disponibles",this::showApps);
+        section(page,"Ayuda y actualizaciones");
+        setting(page,"Tutorial",()->tutorial(0));
+        setting(page,"Actualizar app",this::updateApp);
+        status=text("",15,theme.ink,false); place(page,status,-1,-2,4);
+    }
+    private void setting(LinearLayout page,String label,Runnable run) {
+        Button button=action(label,theme.ink,WHITE,run);
+        button.setGravity(android.view.Gravity.START | android.view.Gravity.CENTER_VERTICAL);
+        button.setPadding(dp(18),0,dp(18),0); place(page,button,-1,-2,5);
+    }
+    private void section(LinearLayout page,String title) {
+        place(page,text(title,18,theme.ink,true),-1,-2,18);
+    }
+    private void chooseColor() {
+        Palette[] choices=Palette.values();
+        String[] labels=new String[choices.length];
+        for(int i=0;i<choices.length;i++) labels[i]=choices[i].label;
+        new AlertDialog.Builder(this).setTitle("Color de la app").setSingleChoiceItems(labels,theme.ordinal(),(dialog,index)->{
+            dialog.dismiss();
+            if(index==theme.ordinal()) return;
+            getPreferences(MODE_PRIVATE).edit().putInt("palette",index).apply();
+            recreate();
+        }).setNegativeButton("Cancelar",null).show();
+    }
+    private void updateApp() {
+        new AlertDialog.Builder(this).setTitle("Actualizar app")
+            .setMessage("Abrí la última versión en GitHub y descargá control-por-voz.apk. Iniciá sesión con una cuenta que tenga acceso al repositorio y abrí el archivo para actualizar.")
+            .setNegativeButton("Cancelar",null).setPositiveButton("Ver última versión",(d,w)->{
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://github.com/cotagaita1460-art/control-por-voz/releases/latest")));
+                } catch(android.content.ActivityNotFoundException e) {
+                    status.setText("Instalá un navegador para abrir la actualización.");
+                }
+            }).show();
+    }
+    @Override public void onBackPressed() {
+        if(settingsOpen) buildHome(); else super.onBackPressed();
+    }
+    @Override protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putBoolean("settings",settingsOpen);
+        state.putString("draft",settingsOpen ? draft : input.getText().toString());
     }
     private void tutorial(int step) {
         String[] titles={"Activá el control","Dale una orden","Usá las etiquetas","Controlá la música","Personalizá tu chanchito"};
-        String[] pages={"En Inicio tocá Activar. En los ajustes de accesibilidad de Android, elegí Control por voz y activá el servicio. Después volvé a la app.",
-                "Tocá el micrófono y decí «abrir Calculadora». También podés escribir la orden y tocar la flecha. Para seguir dando órdenes sobre otras apps, elegí Iniciar escucha continua en Ajustes.",
+        String[] pages={"En Configuración tocá Activar accesibilidad. En los ajustes de accesibilidad de Android, elegí Control por voz y activá el servicio. Después volvé a la app.",
+                "Tocá el micrófono y decí «abrir Calculadora». También podés escribir la orden y tocar la flecha. Para seguir dando órdenes sobre otras apps, elegí Iniciar escucha continua en Configuración.",
                 "Con otra app abierta, decí «mostrar etiquetas». Decí «tocar Buscar» para elegir ese control. Si aparecen varias opciones, decí su número. Para retirar los nombres de la pantalla, decí «ocultar etiquetas».",
-                "Con música reproduciéndose, probá «pausa», «siguiente canción» o «subir volumen». Si hace falta, abrí Ajustes y elegí Control de reproductores.",
+                "Con música reproduciéndose, probá «pausa», «siguiente canción» o «subir volumen». Si hace falta, abrí Configuración y elegí Control de reproductores.",
                 "Tocá el chanchito de Inicio. Activá Flotar sobre otras apps y ajustá su tamaño y opacidad. Podés arrastrarlo a un costado y tocarlo para iniciar la escucha. Mantenelo presionado para abrir Control por voz."};
         AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle(titles[step]+" · "+(step+1)+"/"+titles.length).setMessage(pages[step])
                 .setNegativeButton("Cerrar",null).setPositiveButton(step==titles.length-1?"Listo":"Siguiente",(d,w)->{if(step+1<titles.length)tutorial(step+1);});
@@ -207,6 +281,9 @@ public class MainActivity extends Activity {
         super.onResume();
         resumed=true;
         Pig.dashboardVisible(true);
+        updateAccess();
+    }
+    private void updateAccess() {
         String enabled = Settings.Secure.getString(getContentResolver(),Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
         android.content.ComponentName component = new android.content.ComponentName(this, ControlService.class);
         boolean active = false;
@@ -214,7 +291,7 @@ public class MainActivity extends Activity {
             if (component.equals(android.content.ComponentName.unflattenFromString(id))) { active=true; break; }
         }
         access.setText(active?"La accesibilidad está activa":"La accesibilidad está desactivada");
-        accessButton.setText(active?"Ajustes":"Activar");
+        accessButton.setText(settingsOpen ? (active?"Ver ajustes":"Activar accesibilidad") : (active?"Ajustes":"Activar"));
     }
     @Override protected void onPause() {
         resumed=false;
