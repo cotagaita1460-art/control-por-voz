@@ -68,3 +68,5 @@ EN CURSO — codex — presión larga en mascota flotante — 2026-12-14
 FIN — codex — v0.16 instalada en S20, lastUpdateTime 2026-12-14 21:33:36. Lint y compilación exitosos. MainActivity tomó el foco antes de ACTION_UP. El arrastre desplazó la mascota y el toque corto inició ListeningService sobre Inicio.
 EN CURSO — codex — configuración, colores y actualización — 2026-12-14
 FIN — codex — v0.17 instalada en S20, lastUpdateTime 2026-12-14 21:38:47. assembleDebug y lintDebug exitosos. Color Menta persistente al reabrir, accesibilidad abrió ajustes Android, actualización abrió GitHub. Se restauró Rosa.
+EN CURSO — codex — dictado sobre sugerencias — 2026-12-15
+FIN — codex — v0.18 S20, lastUpdateTime 2026-12-15 09:14:24. assembleDebug y lintDebug exitosos. En v0.17 no se reprodujo en una prueba escrita. v0.18 verificada por ADB con órdenes escritas y lectura del campo en música (Paris → Paris2026 → Lima con selección) y Ajustes (Bluetooth). Voz y Android 10 pendientes.

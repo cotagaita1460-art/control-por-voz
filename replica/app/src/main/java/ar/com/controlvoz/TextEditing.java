@@ -6,6 +6,32 @@ import android.view.accessibility.AccessibilityNodeInfo;
 import java.util.regex.*;
 
 final class TextEditing {
+    private static String fieldValue(AccessibilityNodeInfo node) {
+        CharSequence value = node.getText();
+        if (value == null || node.isShowingHintText()) return "";
+        CharSequence hint = node.getHintText();
+        if (hint == null) hint = node.getExtras().getCharSequence(
+                "androidx.view.accessibility.AccessibilityNodeInfoCompat.HINT_TEXT_KEY");
+        if (android.text.TextUtils.equals(value, hint)
+                && node.getTextSelectionStart() <= 0 && node.getTextSelectionEnd() <= 0) return "";
+        return value.toString();
+    }
+
+    static boolean insert(AccessibilityNodeInfo node, String insertion) {
+        String value = fieldValue(node);
+        int start = node.getTextSelectionStart();
+        int end = node.getTextSelectionEnd();
+        if (start < 0 || end < 0 || start > value.length() || end > value.length()) {
+            start = end = value.length();
+        }
+        int lo = Math.min(start, end);
+        int hi = Math.max(start, end);
+        if (!setText(node, value.substring(0, lo) + insertion + value.substring(hi))) return false;
+        int cursor = lo + insertion.length();
+        select(node, cursor, cursor);
+        return true;
+    }
+
     static boolean matches(String key) {
         return key.matches("(copia|copiar|corta|cortar|pega|pegar|selecciona(r)? todo( el texto)?|eliminar todo|borrar todo|borra todo el texto|borra lo seleccionado|borra el texto seleccionado|pon el cursor al (principio|final)|ve al (principio|final) del texto|deselecciona( el texto)?|selecciona( el texto)? hasta el (principio|final)( del texto)?|borra (desde el principio|hasta el final)( del texto)?)")
                 || key.matches("(avanza|retrocede) [0-9]+ palabras?")
@@ -20,7 +46,7 @@ final class TextEditing {
         if (node == null) return "No hay un campo editable enfocado";
         try {
             if (!node.isEditable() || node.isPassword()) return "El campo no permite esta edición o es una contraseña";
-            String text = node.isShowingHintText() || node.getText() == null ? "" : node.getText().toString();
+            String text = fieldValue(node);
             int start = node.getTextSelectionStart(), end = node.getTextSelectionEnd();
             if (text.isEmpty()) { start = 0; end = 0; }
             boolean hasSelection = start >= 0 && end >= 0 && start <= text.length() && end <= text.length();

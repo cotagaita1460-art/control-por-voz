@@ -177,3 +177,9 @@ En el S20 Ultra se comprobó que el panel aparece antes de levantar el dedo, que
 Configuración comparte el diseño de Inicio y reúne los ajustes de accesibilidad, mascota y escucha, el tutorial y el botón Actualizar app. Desde allí se abre la última versión publicada en GitHub para descargar el APK. El inicio se simplificó quitando los accesos rápidos a WhatsApp y música. En Apariencia se puede elegir rosa, menta, lavanda o cielo.
 
 En el S20 Ultra se verificó que Menta se conserva al reabrir la app y que los botones de accesibilidad y actualización abren los destinos correspondientes. Después de la prueba se restauró Rosa.
+
+## v0.18 — Dictado en campos con sugerencias
+
+En Android 13 y posteriores, Control por voz usa la conexión con el editor activo para insertar el dictado en el cursor o reemplazar la selección. Si el editor no está disponible o se usa una versión anterior de Android, se comprueba también la sugerencia que expone el campo.
+
+En el S20 Ultra se probaron órdenes escritas en el buscador de música y en Ajustes. Los dos campos recibieron solo el texto solicitado. En música se verificó además la continuación y el reemplazo de una selección. Quedan pendientes la prueba hablada y la verificación en Android 10.

@@ -191,17 +191,30 @@ public class ControlService extends AccessibilityService {
     private boolean writeText(AccessibilityNodeInfo root, String text) {
         if (root == null) return false;
         AccessibilityNodeInfo target = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT);
-        if (target == null || !target.isEditable() || target.isPassword()) return false;
-        // Algunos campos exponen su sugerencia en getText() mientras están vacíos.
-        CharSequence existing = target.isShowingHintText() ? null : target.getText();
-        String previous = existing == null ? "" : existing.toString();
-        int start = target.getTextSelectionStart(), end = target.getTextSelectionEnd();
-        if (start < 0 || end < 0 || start > previous.length() || end > previous.length()) { start = previous.length(); end = start; }
-        int lo = Math.min(start, end), hi = Math.max(start, end); String updated = previous.substring(0, lo) + text + previous.substring(hi);
-        Bundle args = new Bundle(); args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, updated);
-        boolean done = target.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args);
-        if (done) { Bundle selection = new Bundle(); selection.putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, lo + text.length()); selection.putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, lo + text.length()); target.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, selection); }
-        target.recycle(); root.recycle(); return done;
+        root.recycle();
+        if (target == null) return false;
+        try {
+            if (!target.isEditable() || target.isPassword()) return false;
+            if (android.os.Build.VERSION.SDK_INT >= 33 && insertThroughEditor(target, text)) return true;
+            return TextEditing.insert(target, text);
+        } finally {
+            target.recycle();
+        }
+    }
+
+    @android.annotation.TargetApi(33)
+    private boolean insertThroughEditor(AccessibilityNodeInfo target, String text) {
+        android.accessibilityservice.InputMethod editor = getInputMethod();
+        if (editor == null || !editor.getCurrentInputStarted()) return false;
+        android.view.inputmethod.EditorInfo info = editor.getCurrentInputEditorInfo();
+        if (info == null || info.packageName == null || target.getPackageName() == null
+                || !info.packageName.contentEquals(target.getPackageName())) return false;
+        android.accessibilityservice.InputMethod.AccessibilityInputConnection connection =
+                editor.getCurrentInputConnection();
+        if (connection == null) return false;
+        // El editor reemplaza la selección e ignora el texto de ejemplo al insertar.
+        connection.commitText(text, 1, null);
+        return true;
     }
     private boolean scroll(AccessibilityNodeInfo node, int action) {
         if (node == null) return false; if (node.isScrollable() && node.performAction(action)) return true;
