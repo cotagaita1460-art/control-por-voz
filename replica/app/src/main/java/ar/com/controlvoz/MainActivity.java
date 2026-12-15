@@ -139,7 +139,7 @@ public class MainActivity extends Activity {
                 "Tocá el micrófono y decí «abrir Calculadora». También podés escribir la orden y tocar la flecha. Para seguir dando órdenes sobre otras apps, elegí Iniciar escucha continua en Ajustes.",
                 "Con otra app abierta, decí «mostrar etiquetas». Decí «tocar Buscar» para elegir ese control. Si aparecen varias opciones, decí su número. Para retirar los nombres de la pantalla, decí «ocultar etiquetas».",
                 "Con música reproduciéndose, probá «pausa», «siguiente canción» o «subir volumen». Si hace falta, abrí Ajustes y elegí Control de reproductores.",
-                "Tocá el chanchito de Inicio. Activá Flotar sobre otras apps y ajustá su tamaño y opacidad. Podés arrastrarlo a un costado y tocarlo para iniciar la escucha."};
+                "Tocá el chanchito de Inicio. Activá Flotar sobre otras apps y ajustá su tamaño y opacidad. Podés arrastrarlo a un costado y tocarlo para iniciar la escucha. Mantenelo presionado para abrir Control por voz."};
         AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle(titles[step]+" · "+(step+1)+"/"+titles.length).setMessage(pages[step])
                 .setNegativeButton("Cerrar",null).setPositiveButton(step==titles.length-1?"Listo":"Siguiente",(d,w)->{if(step+1<titles.length)tutorial(step+1);});
         if(step>0)dialog.setNeutralButton("Anterior",(d,w)->tutorial(step-1));
@@ -167,7 +167,7 @@ public class MainActivity extends Activity {
         });
         pigSlider(box,"Tamaño","size",48,240,64);
         pigSlider(box,"Opacidad","alpha",40,100,95);
-        TextView hint=new TextView(this); hint.setText("Arrastrá el chanchito para moverlo. Tocá su cara para hablarle sin salir de la app que estás usando."); box.addView(hint);
+        TextView hint=new TextView(this); hint.setText("Arrastrá el chanchito para moverlo. Tocá su cara para hablarle sin salir de la app que estás usando. Mantenelo presionado para abrir Control por voz."); box.addView(hint);
         Pig.dashboardVisible(false);
         new AlertDialog.Builder(this).setTitle("Mi chanchito").setView(box).setPositiveButton("Listo",null).setOnDismissListener(d->Pig.dashboardVisible(resumed)).show();
     }

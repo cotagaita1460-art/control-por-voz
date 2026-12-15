@@ -165,3 +165,9 @@ El APK publicado coincide con el instalado en el S20 Ultra. SHA-256 `1fb81a6d729
 El inicio incorpora la mascota animada, accesos a voz y escritura, y un tutorial de cinco pasos. El tamaño flotante puede ajustarse entre 48 y 240 dp. «Ocultar etiquetas» retira los nombres de inmediato y cancela la selección pendiente.
 
 En el S20 Ultra se recorrió el tutorial, se probó el tamaño máximo y se restauró el valor previo. En Inicio se contaron 15 etiquetas después de la orden escrita de mostrarlas y cero después de ocultarlas. La prueba de reconocimiento con voz real sigue pendiente.
+
+## v0.16 — Abrir Control por voz desde la mascota
+
+Mantené presionado el chanchito flotante para abrir la app. El gesto usa el tiempo de presión larga configurado en Android. El toque corto inicia la escucha y el arrastre mueve la mascota. El tutorial y los ajustes de la mascota describen los tres gestos.
+
+En el S20 Ultra se comprobó que el panel aparece antes de levantar el dedo, que el toque corto inicia el servicio de escucha sobre Inicio y que el arrastre mueve la mascota sin abrir el panel.

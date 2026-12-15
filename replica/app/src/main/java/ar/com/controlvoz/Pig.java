@@ -209,20 +209,54 @@ final class Pig {
                 try { service.startForegroundService(new Intent(service, ListeningService.class)); message("Iniciando escucha"); }
                 catch (RuntimeException e) { message("Iniciá la escucha desde Control por voz"); }
             });
+            face.setOnLongClickListener(v -> {
+                Intent open = new Intent(service, MainActivity.class);
+                open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                service.startActivity(open);
+                return true;
+            });
             face.setOnTouchListener(new View.OnTouchListener() {
-                float x,y; int left,top; boolean moved;
-                public boolean onTouch(View v, MotionEvent e) {
-                    switch(e.getActionMasked()) {
-                        case MotionEvent.ACTION_DOWN: x=e.getRawX(); y=e.getRawY(); left=frame.x; top=frame.y; moved=false; return true;
+                float x, y;
+                int left, top;
+                boolean moved, handled;
+                final View target = face;
+                final Runnable longPress = () -> {
+                    if (target == face && target.isShown()) handled = target.performLongClick();
+                };
+
+                @Override public boolean onTouch(View v, MotionEvent event) {
+                    switch (event.getActionMasked()) {
+                        case MotionEvent.ACTION_DOWN:
+                            x = event.getRawX(); y = event.getRawY();
+                            left = frame.x; top = frame.y;
+                            moved = false; handled = false;
+                            v.postDelayed(longPress, ViewConfiguration.getLongPressTimeout());
+                            break;
                         case MotionEvent.ACTION_MOVE:
-                            int dx=Math.round(e.getRawX()-x), dy=Math.round(e.getRawY()-y);
-                            if(Math.abs(dx)+Math.abs(dy)>ViewConfiguration.get(service).getScaledTouchSlop()) moved=true;
-                            if(moved){frame.x=left+dx; frame.y=top+dy; clamp(); wm.updateViewLayout(face,frame);} return true;
+                            if (handled) break;
+                            int dx = Math.round(event.getRawX() - x);
+                            int dy = Math.round(event.getRawY() - y);
+                            if (!moved && Math.abs(dx) + Math.abs(dy) > ViewConfiguration.get(service).getScaledTouchSlop()) {
+                                moved = true;
+                                v.removeCallbacks(longPress);
+                            }
+                            if (moved) {
+                                frame.x = left + dx; frame.y = top + dy;
+                                clamp(); wm.updateViewLayout(v, frame);
+                            }
+                            break;
                         case MotionEvent.ACTION_UP:
-                            if(moved) prefs.edit().putInt("x",frame.x).putInt("y",frame.y).apply(); else v.performClick();
-                            return true;
-                        default: return true;
+                            v.removeCallbacks(longPress);
+                            if (moved) prefs.edit().putInt("x", frame.x).putInt("y", frame.y).apply();
+                            else if (!handled) v.performClick();
+                            break;
+                        case MotionEvent.ACTION_POINTER_DOWN:
+                        case MotionEvent.ACTION_CANCEL:
+                            v.removeCallbacks(longPress);
+                            handled = true;
+                            break;
                     }
+                    return true;
                 }
             });
             clamp(); wm.addView(face,frame); handler.post(observe);
