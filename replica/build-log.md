@@ -87,4 +87,4 @@ FIN — Se separaron las órdenes afirmativas de mostrar de las negativas de ocu
 
 
 2026-12-16 — v0.20 oficial: promocionada la integración opcional con Hermes desde `prueba/hermes-local`, conservando v0.19 como versión previa. `versionCode=24`, `versionName=0.20`. El usuario confirmó en el S25 Ultra que «mostrar etiquetas» y «ocultar etiquetas» funcionan correctamente tras la corrección.
-EN CURSO — codex — promocionar v0.20 oficial — 2026-12-16
+FIN — v0.20 oficial publicada con `scripts/release.sh 0.20`; tag `v0.20`, release GitHub publicada y APK archivada (SHA-256 `c0a496057bc13139b561f23211bcdaf1866d58dab6c2c3bd683a2018bb6306a5`). Instalación ADB correcta en S20 Ultra (`R5CN606EP9T`, `lastUpdateTime=2026-12-16 03:28:59`) y S25 Ultra (`192.168.1.96:40117`, `lastUpdateTime=2026-12-16 03:29:06`); ambos reportan `versionCode=24`, `versionName=0.20`.
