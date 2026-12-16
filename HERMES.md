@@ -1,6 +1,6 @@
-# Prueba local de Hermes en Control por voz
+# Hermes Agent en Control por voz
 
-Esta rama de prueba conecta la APK con Hermes Agent ejecutándose en Termux en el mismo S25 Ultra. Hermes debe tener habilitada su API compatible con OpenAI y escuchar en `127.0.0.1:8642`.
+Control por voz puede conectarse con Hermes Agent ejecutándose en Termux. En el mismo dispositivo, Hermes debe tener habilitada su API compatible con OpenAI y escuchar en `127.0.0.1:8642`. La conexión es opcional y se configura en Configuración.
 
 En `~/.hermes/.env` de Termux configurá:
 
@@ -23,4 +23,4 @@ En Control por voz → Configuración → Conectar con Hermes, usá `http://127.
 
 Por defecto no se envían etiquetas de pantalla. La opción «Compartir etiquetas visibles» debe activarse para que Hermes pueda referirse a los controles accesibles. Se omiten campos editables y contraseñas. Tocar controles requiere aprobación en pantalla. Las llamadas, escritura y otras acciones no incluidas en la lista de prueba no se ejecutan desde una respuesta de Hermes.
 
-La APK solo permite HTTP hacia `localhost` y `127.0.0.1`. Para otro host se requiere HTTPS. Esta rama es experimental y no cambia la versión estable v0.19.
+La APK solo permite HTTP hacia `localhost` y `127.0.0.1`. Para otro host se requiere HTTPS. Las órdenes para mostrar u ocultar etiquetas se procesan localmente. Durante las respuestas habladas, la escucha se pausa y se reanuda al finalizar para evitar que Hermes se escuche a sí mismo.

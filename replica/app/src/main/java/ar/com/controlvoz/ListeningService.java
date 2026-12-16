@@ -20,6 +20,13 @@ public class ListeningService extends Service implements RecognitionListener {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean running;
+    private boolean pausedForSpeech;
+    private int speechPauseCount;
+    private final Runnable resumeSpeech = () -> {
+        if (!running || !pausedForSpeech || speechPauseCount > 0) return;
+        pausedForSpeech = false;
+        listen();
+    };
 
     @Override public IBinder onBind(Intent intent) { return null; }
     @Override public int onStartCommand(Intent intent, int flags, int id) {
@@ -40,8 +47,33 @@ public class ListeningService extends Service implements RecognitionListener {
         return new Notification.Builder(this, CHANNEL).setSmallIcon(android.R.drawable.ic_btn_speak_now).setContentTitle("Control por voz").setContentText(message).setContentIntent(open).setOngoing(true).addAction(new Notification.Action.Builder(null, "Detener", pending).build()).build();
     }
     void notifyStatus(String message) { getSystemService(NotificationManager.class).notify(21, notification(message)); }
+    void pauseForSpeech() {
+        Runnable pause = () -> {
+            if (!running) return;
+            speechPauseCount++;
+            handler.removeCallbacks(resumeSpeech);
+            if (pausedForSpeech) return;
+            pausedForSpeech = true;
+            closeAudio();
+            if (recognizer != null) {
+                try { recognizer.cancel(); }
+                catch (RuntimeException e) { android.util.Log.w("ControlVoz", "No se pudo pausar el reconocimiento", e); }
+            }
+        };
+        if (Looper.myLooper() == Looper.getMainLooper()) pause.run(); else handler.post(pause);
+    }
+    void resumeAfterSpeech() {
+        Runnable resume = () -> {
+            if (!running || !pausedForSpeech || speechPauseCount == 0) return;
+            speechPauseCount--;
+            if (speechPauseCount > 0) return;
+            handler.removeCallbacks(resumeSpeech);
+            handler.postDelayed(resumeSpeech, 700);
+        };
+        if (Looper.myLooper() == Looper.getMainLooper()) resume.run(); else handler.post(resume);
+    }
     private void listen() {
-        if (!running) return;
+        if (!running || pausedForSpeech) return;
         Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE, java.util.Locale.getDefault().toLanguageTag())
@@ -72,16 +104,16 @@ public class ListeningService extends Service implements RecognitionListener {
         getSystemService(NotificationManager.class).notify(22, warning); stopSelf();
     }
     private void closeAudio() { if (audioFeed != null) { audioFeed.close(); audioFeed = null; } }
-    private void restart(long delay) { if (running) handler.postDelayed(this::listen, delay); }
-    @Override public void onReadyForSpeech(Bundle params) { Pig.signal("Escuchando"); notifyStatus(externalAudio ? "Escuchando · audio propio" : "Escuchando · modo compatible"); }
+    private void restart(long delay) { if (running && !pausedForSpeech) handler.postDelayed(this::listen, delay); }
+    @Override public void onReadyForSpeech(Bundle params) { if (!pausedForSpeech) { Pig.signal("Escuchando"); notifyStatus(externalAudio ? "Escuchando · audio propio" : "Escuchando · modo compatible"); } }
     @Override public void onBeginningOfSpeech() { }
     @Override public void onRmsChanged(float rms) { }
     @Override public void onBufferReceived(byte[] buffer) { }
-    @Override public void onEndOfSpeech() { Pig.signal("Procesando"); }
+    @Override public void onEndOfSpeech() { if (!pausedForSpeech) Pig.signal("Procesando"); }
     @Override public void onPartialResults(Bundle results) { }
     @Override public void onEvent(int event, Bundle params) { }
     @Override public void onError(int error) {
-        if (!running) return;
+        if (!running || pausedForSpeech) return;
         if (externalAudio) {
             closeAudio(); failures++;
             android.util.Log.w("ControlVoz", "Error en reconocimiento con audio propio: " + error + ", intento " + failures);
@@ -95,13 +127,14 @@ public class ListeningService extends Service implements RecognitionListener {
         failures++; if (failures > 5) { android.util.Log.e("ControlVoz", "Reconocimiento detenido: " + error); stopSelf(); return; }
         restart(Math.min(1000L * failures, 5000));
     }
-    @Override public void onSegmentResults(Bundle results) { failures = 0; deliver(results); }
+    @Override public void onSegmentResults(Bundle results) { if (pausedForSpeech) return; failures = 0; deliver(results); }
     @Override public void onEndOfSegmentedSession() { if (running) { closeAudio(); restart(500); } }
     @Override public void onResults(Bundle results) {
+        if (pausedForSpeech) { closeAudio(); return; }
         failures = 0; deliver(results); if (running) { closeAudio(); restart(400); }
     }
     private void deliver(Bundle results) {
-        if (!running) return;
+        if (!running || pausedForSpeech) return;
         ArrayList<String> matches = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
         if (matches != null && !matches.isEmpty()) {
             String raw = "";
@@ -133,5 +166,5 @@ public class ListeningService extends Service implements RecognitionListener {
         Intent launch = getPackageManager().getLaunchIntentForPackage(found.get(0).activityInfo.packageName);
         if (launch != null) { launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(launch); }
     }
-    @Override public void onDestroy() { Pig.signal("Descansando"); instance = null; running = false; handler.removeCallbacksAndMessages(null); closeAudio(); if (recognizer != null) { recognizer.cancel(); recognizer.destroy(); recognizer = null; } super.onDestroy(); }
+    @Override public void onDestroy() { Pig.signal("Descansando"); instance = null; running = false; pausedForSpeech = false; speechPauseCount = 0; handler.removeCallbacksAndMessages(null); closeAudio(); if (recognizer != null) { recognizer.cancel(); recognizer.destroy(); recognizer = null; } super.onDestroy(); }
 }

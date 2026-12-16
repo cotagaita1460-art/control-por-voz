@@ -78,16 +78,26 @@ public class ControlService extends AccessibilityService {
     }
     @Override public void onInterrupt() { }
     boolean hideLabelsIfRequested(String key) {
-        if (!key.matches("(?:por favor[, ]+)?(?:ocultar|oculta|ocultame|esconder|esconde|escondeme|quita|quitar|desactivar|desactiva) (?:(?:todas )?las )?etiquetas?(?: de (?:la )?pantalla)?(?:[, ]+por favor)?")) return false;
-        clearChoices(false);
+        if (LabelVoiceCommands.classify(key) != LabelVoiceCommands.Action.HIDE) return false;
         if (labels != null) labels.clear();
+        clearChoices(false);
+        android.util.Log.i("ControlVoz", "Orden local: ocultar etiquetas");
         Toast.makeText(this, "Etiquetas ocultas", Toast.LENGTH_SHORT).show();
+        return true;
+    }
+    private boolean showLabelsIfRequested(String key) {
+        if (LabelVoiceCommands.classify(key) != LabelVoiceCommands.Action.SHOW) return false;
+        clearChoices(false);
+        boolean shown = getLabels().show();
+        android.util.Log.i("ControlVoz", "Orden local: mostrar etiquetas; visibles=" + shown);
+        Toast.makeText(this, shown ? "Etiquetas visibles" : "No encontré controles para etiquetar", Toast.LENGTH_SHORT).show();
         return true;
     }
     void runCommand(String command) {
         android.util.Log.i("ControlVoz", "Ejecutando comando en servicio");
         String key = MainActivity.normalize(command).replaceAll("[\\s.,!?¿¡;:]+$", "").trim(); boolean done = false;
         if (hideLabelsIfRequested(key)) return;
+        if (showLabelsIfRequested(key)) return;
         java.util.regex.Matcher hermesCall = HERMES_CALL.matcher(key);
         if (!fromHermes && hermesCall.matches()) {
             if (HermesClient.enabled(this)) askHermes(hermesCall.group(1));
@@ -108,8 +118,7 @@ public class ControlService extends AccessibilityService {
             return;
         }
         if (tryAudioCommand(key)) return;
-        if (key.matches("(mostrar|muestra|mostra|mostrame|muestrame|mostrarme) (las |todas las )?etiquetas")) { clearChoices(false); done = getLabels().show(); }
-        else if (key.equals("atras") || key.equals("volver") || key.equals("ir atras")) done = performGlobalAction(GLOBAL_ACTION_BACK);
+        if (key.equals("atras") || key.equals("volver") || key.equals("ir atras")) done = performGlobalAction(GLOBAL_ACTION_BACK);
         else if (key.equals("inicio") || key.equals("ir a inicio") || key.equals("ir al inicio") || key.equals("ir a la pagina principal") || key.equals("pagina principal")) done = performGlobalAction(GLOBAL_ACTION_HOME);
         else if (key.equals("aplicaciones recientes") || key.equals("recientes") || key.equals("mostrar aplicaciones recientes") || key.equals("ver las aplicaciones recientes")) done = performGlobalAction(GLOBAL_ACTION_RECENTS);
         else if (key.equals("notificaciones") || key.equals("abrir notificaciones") || key.equals("mostrar notificaciones") || key.equals("ver las notificaciones")) done = performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS);

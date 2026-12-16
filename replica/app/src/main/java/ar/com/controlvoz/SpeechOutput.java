@@ -11,6 +11,9 @@ final class SpeechOutput {
     private TextToSpeech engine;
     private boolean ready, closed, warnedUnavailable, initialized;
     private String pendingSpeech;
+    private String activeUtterance;
+    private ListeningService pausedListener;
+    private long utteranceSequence;
     private Runnable completion;
     private final Handler handler = new Handler(Looper.getMainLooper());
     SpeechOutput(Context context) {
@@ -30,9 +33,10 @@ final class SpeechOutput {
                 }
             }));
             engine.setOnUtteranceProgressListener(new UtteranceProgressListener() {
-                @Override public void onStart(String id) { handler.post(() -> Pig.signal("Hablando")); android.util.Log.i("ControlVoz", "Respuesta hablada iniciada"); }
-                @Override public void onDone(String id) { handler.post(() -> { Pig.signal(ListeningService.instance == null ? "Descansando" : "Escuchando"); finish(); }); }
-                @Override public void onError(String id) { handler.post(() -> { Pig.signal(ListeningService.instance == null ? "Descansando" : "Escuchando"); finish(); }); }
+                @Override public void onStart(String id) { handler.post(() -> { if (isCurrent(id)) Pig.signal("Hablando"); }); android.util.Log.i("ControlVoz", "Respuesta hablada iniciada"); }
+                @Override public void onDone(String id) { handler.post(() -> endUtterance(id)); }
+                @Override public void onError(String id) { handler.post(() -> endUtterance(id)); }
+                @Override public void onStop(String id, boolean interrupted) { handler.post(() -> endUtterance(id)); }
             });
         } catch (Throwable t) {
             engine = null;
@@ -43,9 +47,16 @@ final class SpeechOutput {
     void speak(String text) {
         if (!closed && !initialized && engine != null) { pendingSpeech = text; return; }
         if (closed || unavailable()) return;
-        if (engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "respuesta") == TextToSpeech.ERROR) finish();
+        String id = "respuesta-" + (++utteranceSequence);
+        if (activeUtterance == null) pauseListening();
+        activeUtterance = id;
+        if (engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) == TextToSpeech.ERROR) endUtterance(id);
     }
-    void cancel() { pendingSpeech = null; if (engine != null) engine.stop(); }
+    void cancel() {
+        pendingSpeech = null;
+        if (engine != null) engine.stop();
+        if (activeUtterance != null) endUtterance(activeUtterance);
+    }
     void speakOnce(String text, Runnable done) {
         if (closed || unavailable()) {
             // Liberar también el PendingResult del receptor cuando se omite la voz.
@@ -65,8 +76,39 @@ final class SpeechOutput {
         }
         return true;
     }
+    private boolean isCurrent(String id) { return id != null && id.equals(activeUtterance); }
+    private void endUtterance(String id) {
+        if (!isCurrent(id)) return;
+        activeUtterance = null;
+        ListeningService listener = resumeListening();
+        Pig.signal(listener == null ? "Descansando" : "Escuchando");
+        finishCompletion();
+    }
+    private void pauseListening() {
+        ListeningService listener = ListeningService.instance;
+        if (listener != null) { pausedListener = listener; listener.pauseForSpeech(); }
+    }
+    private ListeningService resumeListening() {
+        ListeningService listener = pausedListener;
+        pausedListener = null;
+        if (listener != null) listener.resumeAfterSpeech();
+        return listener;
+    }
     private void finish() {
+        if (activeUtterance != null) { endUtterance(activeUtterance); return; }
+        finishCompletion();
+    }
+    private void finishCompletion() {
         if (completion != null) { Runnable done = completion; completion = null; close(); done.run(); }
     }
-    void close() { closed = true; handler.removeCallbacksAndMessages(null); if (engine != null) { engine.stop(); engine.shutdown(); } }
+    void close() {
+        if (closed) return;
+        if (activeUtterance != null) {
+            activeUtterance = null;
+            resumeListening();
+        }
+        closed = true;
+        handler.removeCallbacksAndMessages(null);
+        if (engine != null) { engine.stop(); engine.shutdown(); }
+    }
 }
