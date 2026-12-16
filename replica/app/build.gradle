@@ -2,7 +2,7 @@ apply plugin: 'com.android.application'
 android {
     namespace 'ar.com.controlvoz'
     compileSdk 35
-    defaultConfig { applicationId 'ar.com.controlvoz'; minSdk 26; targetSdk 35; versionCode 19; versionName '0.19' }
+    defaultConfig { applicationId 'ar.com.controlvoz'; minSdk 26; targetSdk 35; versionCode 20; versionName '0.20-test' }
 }
 dependencies { implementation 'app.rive:rive-android:9.13.10' }
 dependencies { implementation 'androidx.lifecycle:lifecycle-runtime:2.8.7' }

@@ -189,3 +189,9 @@ En el S20 Ultra se probaron órdenes escritas en el buscador de música y en Aju
 Cuando el editor no ofrece una conexión directa y publica «Mensaje» como texto de ejemplo sin indicar la posición del cursor, el dictado reconoce ese y otros ejemplos habituales de chat.
 
 En el S20 se reprodujo «Mensajehola» con v0.18 en un campo de prueba. Con v0.19 la misma orden escrita produjo «hola». Se comprobó la continuación del dictado y la conservación de «Mensaje» como borrador con el cursor al final. WhatsApp abrió la pantalla de registro. Queda pendiente la prueba hablada en un chat real.
+
+## v0.20 — Hermes Agent
+
+Rama experimental `prueba/hermes-local`, creada desde v0.19. La APK se conecta a Hermes en Termux por `http://127.0.0.1:8642/v1`. Comparte etiquetas solo si el usuario lo activa, requiere confirmar toques y limita las acciones automáticas a navegación, apertura de apps, desplazamiento y multimedia. El HTTP se permite solo en loopback. Ver `HERMES.md`.
+
+`assembleDebug` y `lintDebug` pasan con Gradle 8.13 y Java 21. El APK lleva `versionName=0.20-test`. El S25 no está conectado por ADB, por lo que queda pendiente probar el endpoint real y confirmar la instalación en ese equipo. La rama `main` y el tag estable `v0.19` permanecen intactos.

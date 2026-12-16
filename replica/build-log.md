@@ -72,3 +72,6 @@ EN CURSO — codex — dictado sobre sugerencias — 2026-12-15
 FIN — codex — v0.18 S20, lastUpdateTime 2026-12-15 09:14:24. assembleDebug y lintDebug exitosos. En v0.17 no se reprodujo en una prueba escrita. v0.18 verificada por ADB con órdenes escritas y lectura del campo en música (Paris → Paris2026 → Lima con selección) y Ajustes (Bluetooth). Voz y Android 10 pendientes.
 EN CURSO — codex — dictado en WhatsApp — 2026-12-15
 FIN — codex — v0.19 instalada S20, lastUpdateTime 2026-12-15 09:18:07. Gradle assembleDebug lintDebug exitosos. Prueba en editor temporal sin conexión ni posición del cursor al estar vacío. v0.18 Mensajehola, v0.19 hola, holados y Mensajereal con borrador. Sonda desinstalada. WhatsApp en registro, voz en chat pendiente.
+
+EN CURSO — codex — rama de prueba Hermes local en S25 — 2026-12-16
+FIN — codex — rama `prueba/hermes-local` desde v0.19. Parche adaptado al endpoint local de Termux. HTTP permitido solo para loopback; HTTPS requerido fuera del dispositivo. Envío de controles visibles desactivado por defecto y excluye campos editables/contraseñas; los toques piden aprobación y otras órdenes quedan fuera de la lista experimental. `gradle --offline assembleDebug lintDebug` exitosos; APK `0.20-test`. S25 no visible en ADB, instalación y API real pendientes. Rama `main`/tag v0.19 intactos.
