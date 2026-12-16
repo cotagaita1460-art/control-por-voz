@@ -189,3 +189,11 @@ En el S20 Ultra se probaron órdenes escritas en el buscador de música y en Aju
 Cuando el editor no ofrece una conexión directa y publica «Mensaje» como texto de ejemplo sin indicar la posición del cursor, el dictado reconoce ese y otros ejemplos habituales de chat.
 
 En el S20 se reprodujo «Mensajehola» con v0.18 en un campo de prueba. Con v0.19 la misma orden escrita produjo «hola». Se comprobó la continuación del dictado y la conservación de «Mensaje» como borrador con el cursor al final. WhatsApp abrió la pantalla de registro. Queda pendiente la prueba hablada en un chat real.
+
+## v0.20 — Hermes Agent y control por voz
+
+Integra la conexión con Hermes Agent en Termux por `http://127.0.0.1:8642/v1`, con configuración de URL, clave y modelo. La comunicación HTTP queda limitada a loopback; los hosts remotos requieren HTTPS. La integración es opcional. Las etiquetas solo se comparten cuando el usuario lo activa; se omiten campos editables y contraseñas, y los toques requieren aprobación. Las acciones se limitan a la lista descrita en [HERMES.md](HERMES.md).
+
+La escucha continua se pausa mientras Control por voz reproduce respuestas para evitar que el micrófono reconozca la propia voz y entre en un ciclo. Se reanuda 700 ms después de terminar la locución. Las órdenes «mostrar etiquetas» y «ocultar etiquetas» se ejecutan localmente y por separado, sin enviarse a Hermes. El usuario confirmó que ambas órdenes muestran y retiran las etiquetas correctamente en el S25 Ultra.
+
+La APK oficial usa `versionCode=24` y `versionName=0.20`. Se conserva v0.19 como versión estable anterior. No se declara compatibilidad probada con Android 10 ni paridad completa con Voice Access.

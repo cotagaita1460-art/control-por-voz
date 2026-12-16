@@ -72,3 +72,19 @@ EN CURSO — codex — dictado sobre sugerencias — 2026-12-15
 FIN — codex — v0.18 S20, lastUpdateTime 2026-12-15 09:14:24. assembleDebug y lintDebug exitosos. En v0.17 no se reprodujo en una prueba escrita. v0.18 verificada por ADB con órdenes escritas y lectura del campo en música (Paris → Paris2026 → Lima con selección) y Ajustes (Bluetooth). Voz y Android 10 pendientes.
 EN CURSO — codex — dictado en WhatsApp — 2026-12-15
 FIN — codex — v0.19 instalada S20, lastUpdateTime 2026-12-15 09:18:07. Gradle assembleDebug lintDebug exitosos. Prueba en editor temporal sin conexión ni posición del cursor al estar vacío. v0.18 Mensajehola, v0.19 hola, holados y Mensajereal con borrador. Sonda desinstalada. WhatsApp en registro, voz en chat pendiente.
+
+EN CURSO — codex — rama de prueba Hermes local en S25 — 2026-12-16
+FIN — codex — rama `prueba/hermes-local` desde v0.19. Parche adaptado al endpoint local de Termux. HTTP permitido solo para loopback; HTTPS requerido fuera del dispositivo. Envío de controles visibles desactivado por defecto y excluye campos editables/contraseñas; los toques piden aprobación y otras órdenes quedan fuera de la lista experimental. `gradle --offline assembleDebug lintDebug` exitosos; APK `0.20-test`. S25 no visible en ADB, instalación y API real pendientes. Rama `main`/tag v0.19 intactos.
+
+EN CURSO — codex — evitar el eco del TTS de Hermes en la escucha continua — 2026-12-16
+FIN — `SpeechOutput` pausa/cancela `ListeningService` antes de hablar, ignora callbacks del reconocimiento durante la locución y reanuda tras 700 ms. Se usan IDs de frase para evitar que el fin de una respuesta reemplazada reactive el micrófono mientras sigue otra. `gradle --offline assembleDebug` exitoso; `0.20.1-test` instalado en S25 Ultra y S20 Ultra. No se hizo prueba hablada real.
+
+EN CURSO — codex — asegurar que «ocultar etiquetas» se ejecute localmente — 2026-12-16
+FIN — El comando localiza el texto de voz quitando el prefijo opcional «Hermes», acepta variantes habituales de ocultar etiquetas/números y limpia primero todos los overlays y selecciones pendientes. `gradle --offline assembleDebug` exitoso; APK `0.20.2-test` instalada en S25 Ultra y S20 Ultra. La interacción hablada real queda pendiente.
+
+EN CURSO — codex — corregir inversión entre mostrar y ocultar etiquetas — 2026-12-16
+FIN — Se separaron las órdenes afirmativas de mostrar de las negativas de ocultar; «no mostrar» y «dejar de mostrar» siguen ocultando. Pasaron 13 casos de clasificación, `gradle --offline assembleDebug` y `git diff --check`. APK `0.20.3-test` instalada en S25 Ultra y S20 Ultra. Pendiente validar la locución real en pantalla.
+
+
+2026-12-16 — v0.20 oficial: promocionada la integración opcional con Hermes desde `prueba/hermes-local`, conservando v0.19 como versión previa. `versionCode=24`, `versionName=0.20`. El usuario confirmó en el S25 Ultra que «mostrar etiquetas» y «ocultar etiquetas» funcionan correctamente tras la corrección.
+EN CURSO — codex — promocionar v0.20 oficial — 2026-12-16

@@ -164,10 +164,35 @@ public class MainActivity extends Activity {
             .setNegativeButton("Cancelar",null).setPositiveButton("Abrir ajustes",(d,w)->startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))).show());
         setting(page,"Enseñar nombre de una aplicación",this::teachAlias);
         setting(page,"Aplicaciones disponibles",this::showApps);
+        section(page,"Hermes Agent");
+        setting(page,"Conectar con Hermes"+(HermesClient.enabled(this)?" · activo":""),this::configureHermes);
         section(page,"Ayuda y actualizaciones");
         setting(page,"Tutorial",()->tutorial(0));
         setting(page,"Actualizar app",this::updateApp);
         status=text("",15,theme.ink,false); place(page,status,-1,-2,4);
+    }
+    private void configureHermes() {
+        android.content.SharedPreferences prefs=HermesClient.prefs(this);
+        LinearLayout box=new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(dp(20),dp(8),dp(20),0);
+        android.widget.CheckBox on=new android.widget.CheckBox(this); on.setText("Usar Hermes cuando no entienda una orden"); on.setChecked(prefs.getBoolean("activo",false)); box.addView(on);
+        EditText url=new EditText(this); url.setSingleLine(true); url.setHint("http://127.0.0.1:8642/v1"); url.setText(prefs.getString("url","http://127.0.0.1:8642/v1")); box.addView(url);
+        EditText key=new EditText(this); key.setSingleLine(true); key.setHint("API_SERVER_KEY"); key.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD); key.setText(prefs.getString("clave","")); box.addView(key);
+        EditText model=new EditText(this); model.setSingleLine(true); model.setHint("Modelo (hermes-agent)"); model.setText(prefs.getString("modelo","hermes-agent")); box.addView(model);
+        android.widget.CheckBox share=new android.widget.CheckBox(this);
+        share.setText("Compartir etiquetas visibles para que Hermes pueda elegir controles");
+        share.setChecked(HermesClient.shareLabels(this)); box.addView(share);
+        TextView help=text("Hermes solo recibe controles visibles si activás esa opción. Las acciones de riesgo se muestran para revisión manual.",14,theme.ink,false); help.setPadding(0,dp(8),0,0); box.addView(help);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Hermes Agent").setView(box)
+            .setNegativeButton("Cancelar",null).setNeutralButton("Probar",null).setPositiveButton("Guardar",null).create();
+        Runnable save=()->{ prefs.edit().putBoolean("activo",on.isChecked()).putBoolean("compartir_etiquetas",share.isChecked())
+            .putString("url",url.getText().toString().trim()).putString("clave",key.getText().toString().trim())
+            .putString("modelo",model.getText().toString().trim()).apply(); HermesClient.clearHistory(); };
+        dialog.setOnShowListener(d->{
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{ save.run(); dialog.dismiss(); options(); });
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v->{ save.run(); help.setText("Probando conexión…");
+                HermesClient.test(this,(say,orders,error)->help.setText(error!=null?"Error: "+error:"Respuesta: "+say)); });
+        });
+        dialog.show();
     }
     private void setting(LinearLayout page,String label,Runnable run) {
         Button button=action(label,theme.ink,WHITE,run);

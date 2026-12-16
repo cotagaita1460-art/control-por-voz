@@ -11,6 +11,7 @@ import android.os.Bundle;
 import android.content.Context;
 import android.media.AudioManager;
 import android.view.KeyEvent;
+import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.Toast;
@@ -32,6 +33,8 @@ public class ControlService extends AccessibilityService {
     private int pendingAction;
     private int pendingWindow = -1;
     private boolean restoreLabels;
+    private boolean fromHermes;
+    private static final java.util.regex.Pattern HERMES_CALL = java.util.regex.Pattern.compile("^(?:oye |che |hola )?(?:hermes|preguntale a hermes|pregunta a hermes|preguntar a hermes)[, ]+(.+)$");
     @Override protected void onServiceConnected() {
         try {
             android.util.Log.i("ControlVoz", "Conectando servicio de accesibilidad");
@@ -75,16 +78,32 @@ public class ControlService extends AccessibilityService {
     }
     @Override public void onInterrupt() { }
     boolean hideLabelsIfRequested(String key) {
-        if (!key.matches("(?:por favor[, ]+)?(?:ocultar|oculta|ocultame|esconder|esconde|escondeme|quita|quitar|desactivar|desactiva) (?:(?:todas )?las )?etiquetas?(?: de (?:la )?pantalla)?(?:[, ]+por favor)?")) return false;
-        clearChoices(false);
+        if (LabelVoiceCommands.classify(key) != LabelVoiceCommands.Action.HIDE) return false;
         if (labels != null) labels.clear();
+        clearChoices(false);
+        android.util.Log.i("ControlVoz", "Orden local: ocultar etiquetas");
         Toast.makeText(this, "Etiquetas ocultas", Toast.LENGTH_SHORT).show();
+        return true;
+    }
+    private boolean showLabelsIfRequested(String key) {
+        if (LabelVoiceCommands.classify(key) != LabelVoiceCommands.Action.SHOW) return false;
+        clearChoices(false);
+        boolean shown = getLabels().show();
+        android.util.Log.i("ControlVoz", "Orden local: mostrar etiquetas; visibles=" + shown);
+        Toast.makeText(this, shown ? "Etiquetas visibles" : "No encontré controles para etiquetar", Toast.LENGTH_SHORT).show();
         return true;
     }
     void runCommand(String command) {
         android.util.Log.i("ControlVoz", "Ejecutando comando en servicio");
         String key = MainActivity.normalize(command).replaceAll("[\\s.,!?¿¡;:]+$", "").trim(); boolean done = false;
         if (hideLabelsIfRequested(key)) return;
+        if (showLabelsIfRequested(key)) return;
+        java.util.regex.Matcher hermesCall = HERMES_CALL.matcher(key);
+        if (!fromHermes && hermesCall.matches()) {
+            if (HermesClient.enabled(this)) askHermes(hermesCall.group(1));
+            else Toast.makeText(this, "Configurá Hermes en Configuración", Toast.LENGTH_LONG).show();
+            return;
+        }
         if (!pendingChoices.isEmpty()) {
             if (key.equals("cancelar") || key.equals("cancelar seleccion")) { clearChoices(); Toast.makeText(this, "Selección cancelada", Toast.LENGTH_SHORT).show(); return; }
             int number = choiceNumber(key);
@@ -99,8 +118,7 @@ public class ControlService extends AccessibilityService {
             return;
         }
         if (tryAudioCommand(key)) return;
-        if (key.matches("(mostrar|muestra|mostra|mostrame|muestrame|mostrarme) (las |todas las )?etiquetas")) { clearChoices(false); done = getLabels().show(); }
-        else if (key.equals("atras") || key.equals("volver") || key.equals("ir atras")) done = performGlobalAction(GLOBAL_ACTION_BACK);
+        if (key.equals("atras") || key.equals("volver") || key.equals("ir atras")) done = performGlobalAction(GLOBAL_ACTION_BACK);
         else if (key.equals("inicio") || key.equals("ir a inicio") || key.equals("ir al inicio") || key.equals("ir a la pagina principal") || key.equals("pagina principal")) done = performGlobalAction(GLOBAL_ACTION_HOME);
         else if (key.equals("aplicaciones recientes") || key.equals("recientes") || key.equals("mostrar aplicaciones recientes") || key.equals("ver las aplicaciones recientes")) done = performGlobalAction(GLOBAL_ACTION_RECENTS);
         else if (key.equals("notificaciones") || key.equals("abrir notificaciones") || key.equals("mostrar notificaciones") || key.equals("ver las notificaciones")) done = performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS);
@@ -129,7 +147,89 @@ public class ControlService extends AccessibilityService {
         else if (key.matches("(deslizar|desliza|deslizarse|desliza el dedo) (hacia )?(izquierda|derecha|arriba|abajo)")) done = swipe(key);
         else if (key.equals("abajo") || key.equals("arriba") || key.matches("(desplazar|desplaza|desplazate|baja|sube) (hacia )?(abajo|arriba)")) done = scroll(getRootInActiveWindow(), key.contains("abajo") ? AccessibilityNodeInfo.ACTION_SCROLL_FORWARD : AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD);
         android.util.Log.i("ControlVoz", "Resultado de la acción: " + done);
+        if (!done && !fromHermes && HermesClient.enabled(this)) { askHermes(command); return; }
         Toast.makeText(this, done ? "Orden ejecutada" : "No pude ejecutar: " + command, Toast.LENGTH_LONG).show();
+    }
+    // --- Hermes Agent ---
+    private void askHermes(String text) {
+        Pig.signal("Procesando");
+        Toast.makeText(this, "Consultando a Hermes…", Toast.LENGTH_SHORT).show();
+        String visibleControls = HermesClient.shareLabels(this) ? screenLabels() : "";
+        HermesClient.ask(this, text, visibleControls, (say, orders, error) -> {
+            if (error != null) {
+                Toast.makeText(this, error, Toast.LENGTH_LONG).show();
+                getAssistant().say(error);
+                return;
+            }
+            if (say != null && !say.isEmpty()) { getAssistant().say(say); AssistantCommands.notifyResult(this, say, false); }
+            else Pig.signal(ListeningService.instance == null ? "Descansando" : "Escuchando");
+            runHermesOrders(orders, 0);
+        });
+    }
+    private void runHermesOrders(java.util.List<String> orders, int index) {
+        if (index >= orders.size() || index >= 8) return;
+        String order = orders.get(index);
+        if (!isSafeHermesOrder(order)) {
+            Toast.makeText(this, "Hermes propuso una acción que no está habilitada: " + order, Toast.LENGTH_LONG).show();
+            runHermesOrders(orders, index + 1);
+            return;
+        }
+        String key = MainActivity.normalize(order);
+        if (requiresHermesConfirmation(key)) {
+            android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(this)
+                    .setTitle("Hermes quiere tocar la pantalla")
+                    .setMessage(order)
+                    .setNegativeButton("Cancelar", (d, w) -> runHermesOrders(orders, index + 1))
+                    .setPositiveButton("Permitir", (d, w) -> {
+                        executeHermesOrder(order, key);
+                        choiceHandler.postDelayed(() -> runHermesOrders(orders, index + 1), 1500);
+                    }).create();
+            if (dialog.getWindow() != null) dialog.getWindow().setType(WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY);
+            dialog.show();
+            return;
+        }
+        android.util.Log.i("ControlVoz", "Orden de Hermes: " + order);
+        executeHermesOrder(order, key);
+        // Dar tiempo a que la pantalla cambie antes de la siguiente orden.
+        choiceHandler.postDelayed(() -> runHermesOrders(orders, index + 1), 1500);
+    }
+
+    private void executeHermesOrder(String order, String key) {
+        java.util.regex.Matcher open = java.util.regex.Pattern.compile("^(?:abrir|abre|abri|abrime) (.+)$").matcher(key);
+        if (open.matches() && !key.equals("abrir notificaciones")) {
+            if (!HermesClient.openApp(this, open.group(1))) Toast.makeText(this, "No encontré la aplicación: " + open.group(1), Toast.LENGTH_LONG).show();
+        } else {
+            fromHermes = true;
+            try { runCommand(order); } finally { fromHermes = false; }
+        }
+    }
+
+    private boolean requiresHermesConfirmation(String key) {
+        return key.matches("(?:tocar|toca|pulsa|pulsar|presionar|presiona|seleccionar|selecciona|haz clic en) .+");
+    }
+    private boolean isSafeHermesOrder(String order) {
+        String key = MainActivity.normalize(order).trim();
+        return key.matches("(?:abrir|abre|abri|abrime) [\\p{L}\\p{N} ._-]+")
+                || requiresHermesConfirmation(key)
+                || key.matches("(?:atras|volver|ir atras|inicio|ir al inicio|recientes|notificaciones|ajustes rapidos|mostrar etiquetas|ocultar etiquetas|arriba|abajo|desplazar (?:arriba|abajo)|deslizar (?:hacia )?(?:izquierda|derecha|arriba|abajo)|pausa|pausar|reproducir|reanudar|siguiente cancion|cancion anterior|subir volumen|bajar volumen|silenciar|activar sonido)");
+    }
+
+    private String screenLabels() {
+        AccessibilityNodeInfo root = getRootInActiveWindow();
+        if (root == null) return "";
+        java.util.LinkedHashSet<String> found = new java.util.LinkedHashSet<>();
+        java.util.ArrayDeque<AccessibilityNodeInfo> queue = new java.util.ArrayDeque<>();
+        queue.add(root);
+        while (!queue.isEmpty() && found.size() < 50) {
+            AccessibilityNodeInfo node = queue.poll();
+            if (node.isVisibleToUser() && !node.isPassword() && !node.isEditable()) {
+                CharSequence label = node.getText() != null ? node.getText() : node.getContentDescription();
+                if (label != null) { String t = label.toString().trim().replaceAll("\\s+", " "); if (!t.isEmpty() && t.length() <= 60) found.add(t); }
+            }
+            for (int i = 0; i < node.getChildCount(); i++) { AccessibilityNodeInfo child = node.getChild(i); if (child != null) queue.add(child); }
+            node.recycle();
+        }
+        return String.join(" | ", found);
     }
     private boolean handleGridCommand(String key) {
         boolean show = key.matches("(mostrar|muestra|mostra|mostrame) (la )?cuadricula");
